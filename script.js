@@ -90,7 +90,9 @@ const resetearEstado = (excluirIndice = null) => {
   document
     .querySelectorAll(".tarjeta-envoltura > button")
     .forEach((boton, idx) => {
-      boton.style.background = "";
+      if (idx !== excluirIndice) {
+        boton.style.background = "";
+      }
       boton.style.transform = "";
 
       const audio = boton.parentElement.querySelector("audio");
@@ -126,7 +128,6 @@ const resetearEstado = (excluirIndice = null) => {
       }
     });
 };
-
 const activarAudio = (audio, boton, duracionElem, tarjeta, indice) => {
   const duracionTotal = formatearTiempo(audio.duration || 0);
 
@@ -136,12 +137,19 @@ const activarAudio = (audio, boton, duracionElem, tarjeta, indice) => {
     const progreso = (audio.currentTime / audio.duration) * 100 || 0;
     boton.style.background = `linear-gradient(to right, #9147ff ${progreso}%, transparent ${progreso}%)`;
   };
-  audio._timeUpdateFunc = actualizarProgreso;
-  audio.addEventListener("timeupdate", actualizarProgreso);
 
-  boton.style.background = "linear-gradient(to right, red 0%, transparent 0%)";
-  boton.style.transform = "translate3d(0.4rem, -0.4rem, 0)";
-  tarjeta.style.transform = "translate3d(0.4rem, -0.4rem, 0)";
+  if (!audio._timeUpdateFunc) {
+    audio._timeUpdateFunc = actualizarProgreso;
+    audio.addEventListener("timeupdate", actualizarProgreso);
+  }
+
+  if (audio.currentTime === 0) {
+    boton.style.background =
+      "linear-gradient(to right, red 0%, transparent 0%)";
+  }
+
+  boton.style.transform = "translate3d(6px, -6px, 0px)";
+  tarjeta.style.transform = "translate3d(6px, -6px, 0px)";
 
   const esquinasSup = document.querySelectorAll(".esquina-superior");
   const esquinasInf = document.querySelectorAll(".esquina-inferior");
@@ -228,11 +236,6 @@ const crearTarjeta = (cancion, indice) => {
       activarAudio(audio, boton, duracion, tarjeta, indice);
     } else {
       audio.pause();
-      if (audio._timeUpdateFunc) {
-        audio.removeEventListener("timeupdate", audio._timeUpdateFunc);
-        audio._timeUpdateFunc = null;
-      }
-      resetearEstado(indice);
     }
   });
 
