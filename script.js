@@ -66,7 +66,6 @@ const clasesLaterales = [
 
 let indiceActual = 0;
 
-// Utilidad para formatear tiempo mm:ss
 const formatearTiempo = (segundos) => {
   const m = Math.floor(segundos / 60)
     .toString()
@@ -106,8 +105,6 @@ const resetearEstado = (excluirIndice = null) => {
           audio._timeUpdateFunc = null;
         }
 
-        // Reiniciar visualmente la duración,
-        // excepto en el que sigue reproduciéndose
         if (duracionElem && idx !== excluirIndice) {
           const total = isNaN(audio.duration)
             ? "00:00"
@@ -127,7 +124,6 @@ const resetearEstado = (excluirIndice = null) => {
     });
 };
 
-// Configurar progreso y estilo de un audio+botón
 const activarAudio = (audio, boton, duracionElem, tarjeta, indice) => {
   const duracionTotal = formatearTiempo(audio.duration || 0);
 
@@ -135,7 +131,7 @@ const activarAudio = (audio, boton, duracionElem, tarjeta, indice) => {
     const actual = formatearTiempo(audio.currentTime);
     duracionElem.textContent = `${actual} / ${duracionTotal}`;
     const progreso = (audio.currentTime / audio.duration) * 100 || 0;
-    boton.style.background = `linear-gradient(to right, #ff000066 ${progreso}%, transparent ${progreso}%)`;
+    boton.style.background = `linear-gradient(to right, #9147ff ${progreso}%, transparent ${progreso}%)`;
   };
   audio._timeUpdateFunc = actualizarProgreso;
   audio.addEventListener("timeupdate", actualizarProgreso);
@@ -159,7 +155,6 @@ const activarAudio = (audio, boton, duracionElem, tarjeta, indice) => {
   indiceActual = indice;
 };
 
-// Crear tarjeta de canción
 const crearTarjeta = (cancion, indice) => {
   const tarjetaEnvoltura = document.createElement("section");
   tarjetaEnvoltura.classList.add("tarjeta-envoltura");
@@ -260,7 +255,6 @@ const crearTarjeta = (cancion, indice) => {
   return tarjetaEnvoltura;
 };
 
-// Construcción principal
 const seccion = document.createElement("section");
 seccion.classList.add("seccion");
 
