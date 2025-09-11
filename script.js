@@ -98,7 +98,10 @@ const resetearEstado = (excluirIndice = null) => {
 
       if (audio) {
         audio.pause();
-        audio.currentTime = 0;
+
+        if (idx !== excluirIndice) {
+          audio.currentTime = 0;
+        }
 
         if (audio._timeUpdateFunc) {
           audio.removeEventListener("timeupdate", audio._timeUpdateFunc);
@@ -150,7 +153,6 @@ const activarAudio = (audio, boton, duracionElem, tarjeta, indice) => {
     cancionesBlurryface[indice].nombre
   }`;
 
-  audio.currentTime = 0;
   audio.play();
   indiceActual = indice;
 };
@@ -225,7 +227,12 @@ const crearTarjeta = (cancion, indice) => {
       resetearEstado(indice);
       activarAudio(audio, boton, duracion, tarjeta, indice);
     } else {
-      resetearEstado();
+      audio.pause();
+      if (audio._timeUpdateFunc) {
+        audio.removeEventListener("timeupdate", audio._timeUpdateFunc);
+        audio._timeUpdateFunc = null;
+      }
+      resetearEstado(indice);
     }
   });
 
