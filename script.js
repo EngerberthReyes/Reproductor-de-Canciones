@@ -161,10 +161,14 @@ const activarAudio = (audio, boton, duracionElem, tarjeta, indice, overlay) => {
     overlay.style.background =
       "linear-gradient(to right, red 0%, transparent 0%)";
   }
-
+  const h1Overlay = overlay.querySelector("h1");
+  const tiempo = overlay.querySelector(".tiempo");
+  const duracion = overlay.querySelector(".duracion");
   boton.style.transform = "translate3d(6px, -6px, 0px)";
   tarjeta.style.transform = "translate3d(6px, -6px, 0px)";
-
+  h1Overlay.style.transform = "translate3d(6px, -6px, 0px)";
+  tiempo.style.transform = "translate3d(6px, -6px, 0px)";
+  duracion.style.transform = "translate3d(6px, -6px, 0px)";
   const esquinasSup = document.querySelectorAll(".esquina-superior");
   const esquinasInf = document.querySelectorAll(".esquina-inferior");
   esquinasSup[indice].style.transform = "translateY(-0.4rem) scale(1)";
@@ -273,9 +277,6 @@ cancionesBlurryface.forEach((cancion, i) => {
     crearTarjeta(cancion, i);
   seccionPrincipal.appendChild(tarjetaEnvoltura);
   boton.addEventListener("click", () => {
-    const h1Overlay = overlay.querySelector("h1");
-    const tiempo = overlay.querySelector(".tiempo");
-    const duracion = overlay.querySelector(".duracion");
     if (audio.paused) {
       document.querySelectorAll("audio").forEach((a) => {
         if (a !== audio) {
@@ -289,9 +290,7 @@ cancionesBlurryface.forEach((cancion, i) => {
       });
       resetearEstado(i);
       activarAudio(audio, boton, duracion, tarjeta, i, overlay);
-      h1Overlay.style.transform = "translate3d(6px, -6px, 0px)";
-      tiempo.style.transform = "translate3d(6px, -6px, 0px)";
-      duracion.style.transform = "translate3d(6px, -6px, 0px)";
+
       h1Overlay.textContent = `▶️ > ${cancionesBlurryface[i].nombre}`;
     } else {
       audio.pause();
