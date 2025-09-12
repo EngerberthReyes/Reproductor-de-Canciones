@@ -210,7 +210,6 @@ const crearTarjeta = (cancion, indice) => {
   enlace.appendChild(miniatura);
   tarjeta.appendChild(enlace);
 
-  // Botón con título
   const boton = document.createElement("button");
   const id = cancion.nombre.toLowerCase().replace(/ /g, "_");
   boton.id = id;
@@ -221,7 +220,6 @@ const crearTarjeta = (cancion, indice) => {
   boton.appendChild(h1Boton);
   boton.style.background = "";
 
-  // Audio
   const audio = document.createElement("audio");
   audio.id = id + "_audio";
   audio.src = `twenty one pilots - ${cancion.nombre}.mp3`;
@@ -229,7 +227,6 @@ const crearTarjeta = (cancion, indice) => {
     duracion.textContent = `00:00 / ${formatearTiempo(audio.duration)}`;
   });
 
-  // Overlay
   const overlay = document.createElement("section");
   overlay.classList.add("overlay");
   Object.assign(overlay.style, {
@@ -248,7 +245,6 @@ const crearTarjeta = (cancion, indice) => {
     boxSizing: "border-box",
   });
 
-  // Crear elementos tiempo, duracion y título dentro del overlay con pointer-events none
   const tiempo = document.createElement("span");
   tiempo.classList.add("tiempo");
   tiempo.textContent = "2015";
@@ -295,7 +291,6 @@ cancionesBlurryface.forEach((cancion, i) => {
     const tiempo = overlay.querySelector(".tiempo");
     const duracion = overlay.querySelector(".duracion");
     if (audio.paused) {
-      // Pausar otros audios
       document.querySelectorAll("audio").forEach((a) => {
         if (a !== audio) {
           a.pause();
@@ -315,7 +310,6 @@ cancionesBlurryface.forEach((cancion, i) => {
         cancionesBlurryface[i].nombre
       }`;
     } else {
-      // Pausar y mostrar icono ⏸️
       audio.pause();
       h1.textContent = `⏸️ > ${(i + 1).toString().padStart(2, "0")} > ${
         cancionesBlurryface[i].nombre
@@ -325,12 +319,11 @@ cancionesBlurryface.forEach((cancion, i) => {
 
   audio.addEventListener("ended", () => {
     const h1 = overlay.querySelector("h1");
-    // Limpiar título o mostrar icono ▶️ al terminar (según prefieras)
+
     h1.textContent = `▶️ > ${(i + 1).toString().padStart(2, "0")} > ${
       cancionesBlurryface[i].nombre
     }`;
 
-    // Avanzar a la siguiente canción
     const siguienteIndice = (indiceActual + 1) % cancionesBlurryface.length;
     const siguienteBoton = document.getElementById(
       cancionesBlurryface[siguienteIndice].nombre

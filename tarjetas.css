@@ -80,16 +80,11 @@ button {
 
 .duracion {
   bottom: 6px;
-  right: 6px;
-}
-
-.vistas {
-  bottom: 6px;
-  left: 6px;
+  right: 12px;
 }
 
 .tiempo {
-  top: 6px;
+  top: 12px;
   left: 6px;
 }
 
