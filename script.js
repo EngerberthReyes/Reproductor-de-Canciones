@@ -213,12 +213,6 @@ const crearTarjeta = (cancion, indice) => {
   const boton = document.createElement("button");
   const id = cancion.nombre.toLowerCase().replace(/ /g, "_");
   boton.id = id;
-  const h1Boton = document.createElement("h1");
-  h1Boton.textContent = `${(indice + 1).toString().padStart(2, "0")} > ${
-    cancion.nombre
-  } <`;
-  boton.appendChild(h1Boton);
-  boton.style.background = "";
 
   const audio = document.createElement("audio");
   audio.id = id + "_audio";
