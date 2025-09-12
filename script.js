@@ -290,9 +290,10 @@ cancionesBlurryface.forEach((cancion, i) => {
       });
       resetearEstado(i);
       activarAudio(audio, boton, duracion, tarjeta, i, overlay);
-
+      const h1Overlay = overlay.querySelector("h1");
       h1Overlay.textContent = `▶️ > ${cancionesBlurryface[i].nombre}`;
     } else {
+      const h1Overlay = overlay.querySelector("h1");
       audio.pause();
       h1Overlay.textContent = `⏸️ > ${cancionesBlurryface[i].nombre}`;
     }
