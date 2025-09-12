@@ -175,7 +175,7 @@ const activarAudio = (audio, boton, duracionElem, tarjeta, indice, overlay) => {
   esquinasInf[indice].style.transform = "translateX(0.4rem) scale(1)";
 
   const h1 = overlay.querySelector("h1");
-  h1.textContent = `▶️ > ${cancionesBlurryface[indice].nombre}`;
+  h1.textContent = `▶️ ${cancionesBlurryface[indice].nombre}`;
 
   audio.play();
   indiceActual = indice;
@@ -291,13 +291,13 @@ cancionesBlurryface.forEach((cancion, i) => {
       resetearEstado(i);
       activarAudio(audio, boton, duracion, tarjeta, i, overlay);
       const h1Overlay = overlay.querySelector("h1");
-      h1Overlay.textContent = `▶️ > ${cancionesBlurryface[i].nombre}`;
+      h1Overlay.textContent = `▶️ ${cancionesBlurryface[i].nombre}`;
     } else {
       const h1Overlay = overlay.querySelector("h1");
       audio.pause();
-      h1Overlay.textContent = `⏸️ > ${cancionesBlurryface[i].nombre}`;
-      overlay.style.background =
-        "linear-gradient(to right, red 0%, transparent 0%)";
+      h1Overlay.textContent = `⏸️ ${cancionesBlurryface[i].nombre}`;
+      const progreso = (audio.currentTime / audio.duration) * 100 || 0;
+      overlay.style.background = `linear-gradient(to right, #9147ff88 ${progreso}%, transparent ${progreso}%)`;
       resetearEstado(indiceActual);
     }
   });
@@ -305,7 +305,7 @@ cancionesBlurryface.forEach((cancion, i) => {
   audio.addEventListener("ended", () => {
     const h1 = overlay.querySelector("h1");
 
-    h1.textContent = `▶️ > ${cancionesBlurryface[i].nombre}`;
+    h1.textContent = `▶️ ${cancionesBlurryface[i].nombre}`;
 
     const siguienteIndice = (indiceActual + 1) % cancionesBlurryface.length;
     const siguienteBoton = document.getElementById(
