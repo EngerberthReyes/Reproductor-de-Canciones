@@ -311,7 +311,7 @@ cancionesBlurryface.forEach((cancion, i) => {
       h1Overlay.style.transform = "translate3d(6px, -6px, 0px)";
       tiempo.style.transform = "translate3d(6px, -6px, 0px)";
       duracion.style.transform = "translate3d(6px, -6px, 0px)";
-      h1.textContent = `▶️ > ${(i + 1).toString().padStart(2, "0")} > ${
+      h1Overlay.textContent = `▶️ > ${(i + 1).toString().padStart(2, "0")} > ${
         cancionesBlurryface[i].nombre
       }`;
     } else {
