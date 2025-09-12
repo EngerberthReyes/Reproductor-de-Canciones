@@ -311,7 +311,7 @@ cancionesBlurryface.forEach((cancion, i) => {
       }`;
     } else {
       audio.pause();
-      h1.textContent = `⏸️ > ${(i + 1).toString().padStart(2, "0")} > ${
+      h1Overlay.textContent = `⏸️ > ${(i + 1).toString().padStart(2, "0")} > ${
         cancionesBlurryface[i].nombre
       }`;
     }
