@@ -241,7 +241,7 @@ const crearTarjeta = (cancion, indice) => {
 
   const tiempo = document.createElement("span");
   tiempo.classList.add("tiempo");
-  tiempo.textContent = "2015";
+  tiempo.textContent = `${(indice + 1).toString().padStart(2, "0")} / 2015`;
   tiempo.style.pointerEvents = "none";
 
   const duracion = document.createElement("span");
@@ -300,23 +300,17 @@ cancionesBlurryface.forEach((cancion, i) => {
       h1Overlay.style.transform = "translate3d(6px, -6px, 0px)";
       tiempo.style.transform = "translate3d(6px, -6px, 0px)";
       duracion.style.transform = "translate3d(6px, -6px, 0px)";
-      h1Overlay.textContent = `▶️ > ${(i + 1).toString().padStart(2, "0")} > ${
-        cancionesBlurryface[i].nombre
-      }`;
+      h1Overlay.textContent = `▶️ > ${cancionesBlurryface[i].nombre}`;
     } else {
       audio.pause();
-      h1Overlay.textContent = `⏸️ > ${(i + 1).toString().padStart(2, "0")} > ${
-        cancionesBlurryface[i].nombre
-      }`;
+      h1Overlay.textContent = `⏸️ > ${cancionesBlurryface[i].nombre}`;
     }
   });
 
   audio.addEventListener("ended", () => {
     const h1 = overlay.querySelector("h1");
 
-    h1.textContent = `▶️ > ${(i + 1).toString().padStart(2, "0")} > ${
-      cancionesBlurryface[i].nombre
-    }`;
+    h1.textContent = `▶️ > ${cancionesBlurryface[i].nombre}`;
 
     const siguienteIndice = (indiceActual + 1) % cancionesBlurryface.length;
     const siguienteBoton = document.getElementById(
