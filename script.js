@@ -175,9 +175,7 @@ const activarAudio = (audio, boton, duracionElem, tarjeta, indice, overlay) => {
   esquinasInf[indice].style.transform = "translateX(0.4rem) scale(1)";
 
   const h1 = overlay.querySelector("h1");
-  h1.textContent = `▶️ > ${(indice + 1).toString().padStart(2, "0")} > ${
-    cancionesBlurryface[indice].nombre
-  }`;
+  h1.textContent = `▶️ > ${cancionesBlurryface[indice].nombre}`;
 
   audio.play();
   indiceActual = indice;
