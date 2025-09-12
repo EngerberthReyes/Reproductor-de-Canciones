@@ -21,14 +21,25 @@ button {
   transition: transform 100ms ease;
 }
 
-h1 {
+.titulo {
   font-family: Arial;
   font-size: 14px;
+  width: 40%;
+  word-break: break-all;
   text-align: center;
   border-radius: 4px;
   margin: 0;
+  pointer-events: none;
   color: #eeeeee;
-  padding: 1rem;
+  transition: transform 100ms ease;
+}
+
+.tiempo {
+  transition: transform 100ms ease;
+}
+
+.duracion {
+  transition: transform 100ms ease;
 }
 
 .seccion {
@@ -43,6 +54,7 @@ h1 {
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 1rem;
   width: 100%;
+  padding: 1rem 0;
   align-items: center;
   justify-content: center;
 }
@@ -70,10 +82,12 @@ h1 {
   bottom: 6px;
   right: 6px;
 }
+
 .vistas {
   bottom: 6px;
   left: 6px;
 }
+
 .tiempo {
   top: 6px;
   left: 6px;
@@ -82,7 +96,6 @@ h1 {
 .tarjeta-envoltura {
   display: flex;
   flex-wrap: wrap;
-
   position: relative;
 }
 
@@ -92,11 +105,6 @@ h1 {
   width: 50%;
   background: #000;
   transition: transform 100ms ease;
-}
-
-.tarjeta-envoltura:hover .tarjeta,
-.tarjeta-envoltura:hover button {
-  transform: translate3d(0.4rem, -0.4rem, 0);
 }
 
 .lateral-izquierdo {
@@ -152,4 +160,12 @@ h1 {
 
 .tarjeta-envoltura:hover .esquina-inferior {
   transform: translateX(0.4rem) scale(1);
+}
+
+.tarjeta-envoltura:hover .tarjeta,
+.tarjeta-envoltura:hover button,
+.tarjeta-envoltura:hover .titulo,
+.tarjeta-envoltura:hover .duracion,
+.tarjeta-envoltura:hover .tiempo {
+  transform: translate3d(0.4rem, -0.4rem, 0);
 }

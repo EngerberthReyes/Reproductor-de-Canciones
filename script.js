@@ -64,6 +64,8 @@ const clasesLaterales = [
   "esquina-inferior",
 ];
 
+const titulos = ["titulo", "tiempo", "duracion"];
+
 let indiceActual = 0;
 
 const formatearTiempo = (segundos) => {
@@ -87,6 +89,13 @@ const resetearEstado = (excluirIndice = null) => {
       el.style.transform = "";
     })
   );
+
+  titulos.forEach((clase) =>
+    document.querySelectorAll(`.${clase}`).forEach((el) => {
+      el.style.transform = "";
+    })
+  );
+
   document
     .querySelectorAll(".tarjeta-envoltura > button")
     .forEach((boton, idx) => {
@@ -97,11 +106,15 @@ const resetearEstado = (excluirIndice = null) => {
 
       const audio = boton.parentElement.querySelector("audio");
       const duracionElem = boton.parentElement.querySelector(".duracion");
+      const overlay = boton.parentElement.querySelector(".overlay");
 
       if (audio) {
         audio.pause();
-
         if (idx !== excluirIndice) {
+          const tituloCancion = overlay.querySelector("h1");
+          tituloCancion.textContent = `${(idx + 1)
+            .toString()
+            .padStart(2, "0")} > ${cancionesBlurryface[idx].nombre} <`;
           audio.currentTime = 0;
         }
 
@@ -118,6 +131,10 @@ const resetearEstado = (excluirIndice = null) => {
         }
       }
 
+      if (overlay && idx !== excluirIndice) {
+        overlay.style.background = "";
+      }
+
       if (idx !== excluirIndice) {
         const h1 = boton.querySelector("h1");
         if (h1) {
@@ -128,14 +145,15 @@ const resetearEstado = (excluirIndice = null) => {
       }
     });
 };
-const activarAudio = (audio, boton, duracionElem, tarjeta, indice) => {
+
+const activarAudio = (audio, boton, duracionElem, tarjeta, indice, overlay) => {
   const duracionTotal = formatearTiempo(audio.duration || 0);
 
   const actualizarProgreso = () => {
     const actual = formatearTiempo(audio.currentTime);
     duracionElem.textContent = `${actual} / ${duracionTotal}`;
     const progreso = (audio.currentTime / audio.duration) * 100 || 0;
-    boton.style.background = `linear-gradient(to right, #9147ff ${progreso}%, transparent ${progreso}%)`;
+    overlay.style.background = `linear-gradient(to right, #9147ff88 ${progreso}%, transparent ${progreso}%)`;
   };
 
   if (!audio._timeUpdateFunc) {
@@ -144,7 +162,7 @@ const activarAudio = (audio, boton, duracionElem, tarjeta, indice) => {
   }
 
   if (audio.currentTime === 0) {
-    boton.style.background =
+    overlay.style.background =
       "linear-gradient(to right, red 0%, transparent 0%)";
   }
 
@@ -156,7 +174,7 @@ const activarAudio = (audio, boton, duracionElem, tarjeta, indice) => {
   esquinasSup[indice].style.transform = "translateY(-0.4rem) scale(1)";
   esquinasInf[indice].style.transform = "translateX(0.4rem) scale(1)";
 
-  const h1 = boton.querySelector("h1");
+  const h1 = overlay.querySelector("h1");
   h1.textContent = `▶️ > ${(indice + 1).toString().padStart(2, "0")} > ${
     cancionesBlurryface[indice].nombre
   }`;
@@ -178,50 +196,106 @@ const crearTarjeta = (cancion, indice) => {
   const tarjeta = document.createElement("section");
   tarjeta.classList.add("tarjeta");
 
+  const miniatura = document.createElement("section");
+  miniatura.classList.add("miniatura");
+  const imagen = document.createElement("img");
+  imagen.src = "/Blurryface.png";
+  imagen.alt = "clip thumbnail";
+  miniatura.appendChild(imagen);
+
   const enlace = document.createElement("a");
   enlace.href = cancionesBlurryface[indice].url;
   enlace.target = "_blank";
   enlace.title = `${cancionesBlurryface[indice].nombre} en Spotify`;
-
-  const miniatura = document.createElement("section");
-  miniatura.classList.add("miniatura");
-
-  const imagen = document.createElement("img");
-  imagen.src = "/Blurryface.png";
-  imagen.alt = "clip thumbnail";
-
-  const tiempo = document.createElement("span");
-  tiempo.classList.add("tiempo");
-  tiempo.textContent = "2015";
-
-  const duracion = document.createElement("span");
-  duracion.classList.add("duracion");
-  duracion.textContent = "Cargando...";
-
-  miniatura.append(imagen, tiempo, duracion);
   enlace.appendChild(miniatura);
   tarjeta.appendChild(enlace);
 
+  // Botón con título
   const boton = document.createElement("button");
   const id = cancion.nombre.toLowerCase().replace(/ /g, "_");
   boton.id = id;
-
-  const h1 = document.createElement("h1");
-  h1.textContent = `${(indice + 1).toString().padStart(2, "0")} > ${
+  const h1Boton = document.createElement("h1");
+  h1Boton.textContent = `${(indice + 1).toString().padStart(2, "0")} > ${
     cancion.nombre
   } <`;
-  boton.appendChild(h1);
+  boton.appendChild(h1Boton);
+  boton.style.background = "";
 
+  // Audio
   const audio = document.createElement("audio");
   audio.id = id + "_audio";
   audio.src = `twenty one pilots - ${cancion.nombre}.mp3`;
-
   audio.addEventListener("loadedmetadata", () => {
     duracion.textContent = `00:00 / ${formatearTiempo(audio.duration)}`;
   });
 
+  // Overlay
+  const overlay = document.createElement("section");
+  overlay.classList.add("overlay");
+  Object.assign(overlay.style, {
+    position: "absolute",
+    top: "-6px",
+    left: "6px",
+    width: "100%",
+    height: "100%",
+    cursor: "pointer",
+    zIndex: "10",
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "center",
+    alignItems: "flex-start",
+    padding: "0.5rem",
+    boxSizing: "border-box",
+  });
+
+  // Crear elementos tiempo, duracion y título dentro del overlay con pointer-events none
+  const tiempo = document.createElement("span");
+  tiempo.classList.add("tiempo");
+  tiempo.textContent = "2015";
+  tiempo.style.pointerEvents = "none";
+
+  const duracion = document.createElement("span");
+  duracion.classList.add("duracion");
+  duracion.textContent = "Cargando...";
+  duracion.style.pointerEvents = "none";
+
+  const h1Overlay = document.createElement("h1");
+  h1Overlay.classList.add("titulo");
+  h1Overlay.textContent = `${(indice + 1).toString().padStart(2, "0")} > ${
+    cancion.nombre
+  } <`;
+
+  overlay.appendChild(h1Overlay);
+  overlay.appendChild(tiempo);
+  overlay.appendChild(duracion);
+
+  tarjetaEnvoltura.style.position = "relative";
+
+  overlay.addEventListener("click", () => {
+    boton.click();
+  });
+
+  tarjetaEnvoltura.append(boton, audio, tarjeta, overlay);
+
+  return { tarjetaEnvoltura, boton, audio, duracion, tarjeta, overlay };
+};
+
+const seccion = document.createElement("section");
+seccion.classList.add("seccion");
+
+const seccionPrincipal = document.createElement("section");
+seccionPrincipal.classList.add("seccionPrincipal");
+
+cancionesBlurryface.forEach((cancion, i) => {
+  const { tarjetaEnvoltura, boton, audio, duracion, tarjeta, overlay } =
+    crearTarjeta(cancion, i);
+  seccionPrincipal.appendChild(tarjetaEnvoltura);
   boton.addEventListener("click", () => {
+    const h1Overlay = overlay.querySelector("h1");
+    const tiempo = overlay.querySelector(".tiempo");
+    const duracion = overlay.querySelector(".duracion");
     if (audio.paused) {
+      // Pausar otros audios
       document.querySelectorAll("audio").forEach((a) => {
         if (a !== audio) {
           a.pause();
@@ -232,14 +306,31 @@ const crearTarjeta = (cancion, indice) => {
           }
         }
       });
-      resetearEstado(indice);
-      activarAudio(audio, boton, duracion, tarjeta, indice);
+      resetearEstado(i);
+      activarAudio(audio, boton, duracion, tarjeta, i, overlay);
+      h1Overlay.style.transform = "translate3d(6px, -6px, 0px)";
+      tiempo.style.transform = "translate3d(6px, -6px, 0px)";
+      duracion.style.transform = "translate3d(6px, -6px, 0px)";
+      h1.textContent = `▶️ > ${(i + 1).toString().padStart(2, "0")} > ${
+        cancionesBlurryface[i].nombre
+      }`;
     } else {
+      // Pausar y mostrar icono ⏸️
       audio.pause();
+      h1.textContent = `⏸️ > ${(i + 1).toString().padStart(2, "0")} > ${
+        cancionesBlurryface[i].nombre
+      }`;
     }
   });
 
   audio.addEventListener("ended", () => {
+    const h1 = overlay.querySelector("h1");
+    // Limpiar título o mostrar icono ▶️ al terminar (según prefieras)
+    h1.textContent = `▶️ > ${(i + 1).toString().padStart(2, "0")} > ${
+      cancionesBlurryface[i].nombre
+    }`;
+
+    // Avanzar a la siguiente canción
     const siguienteIndice = (indiceActual + 1) % cancionesBlurryface.length;
     const siguienteBoton = document.getElementById(
       cancionesBlurryface[siguienteIndice].nombre
@@ -251,28 +342,18 @@ const crearTarjeta = (cancion, indice) => {
       resetearEstado(siguienteIndice);
       const duracionSig =
         siguienteBoton.parentElement.querySelector(".duracion");
+      const tarjetaSig = siguienteBoton.parentElement.querySelector(".tarjeta");
+      const overlaySig = siguienteBoton.parentElement.querySelector(".overlay");
       activarAudio(
         siguienteAudio,
         siguienteBoton,
         duracionSig,
-        siguienteBoton.parentElement.querySelector(".tarjeta"),
-        siguienteIndice
+        tarjetaSig,
+        siguienteIndice,
+        overlaySig
       );
     }
   });
-
-  tarjetaEnvoltura.append(boton, audio, tarjeta);
-  return tarjetaEnvoltura;
-};
-
-const seccion = document.createElement("section");
-seccion.classList.add("seccion");
-
-const seccionPrincipal = document.createElement("section");
-seccionPrincipal.classList.add("seccionPrincipal");
-
-cancionesBlurryface.forEach((cancion, i) => {
-  seccionPrincipal.appendChild(crearTarjeta(cancion, i));
 });
 
 seccion.appendChild(seccionPrincipal);
