@@ -296,6 +296,9 @@ cancionesBlurryface.forEach((cancion, i) => {
       const h1Overlay = overlay.querySelector("h1");
       audio.pause();
       h1Overlay.textContent = `⏸️ > ${cancionesBlurryface[i].nombre}`;
+      overlay.style.background =
+        "linear-gradient(to right, red 0%, transparent 0%)";
+      resetearEstado(indiceActual);
     }
   });
 
