@@ -112,9 +112,7 @@ const resetearEstado = (excluirIndice = null) => {
         audio.pause();
         if (idx !== excluirIndice) {
           const tituloCancion = overlay.querySelector("h1");
-          tituloCancion.textContent = `${(idx + 1)
-            .toString()
-            .padStart(2, "0")} > ${cancionesBlurryface[idx].nombre} <`;
+          tituloCancion.textContent = `${cancionesBlurryface[idx].nombre}`;
           audio.currentTime = 0;
         }
 
@@ -138,9 +136,7 @@ const resetearEstado = (excluirIndice = null) => {
       if (idx !== excluirIndice) {
         const h1 = boton.querySelector("h1");
         if (h1) {
-          h1.textContent = `${(idx + 1).toString().padStart(2, "0")} > ${
-            cancionesBlurryface[idx].nombre
-          } <`;
+          h1.textContent = `${cancionesBlurryface[idx].nombre}`;
         }
       }
     });
@@ -249,9 +245,7 @@ const crearTarjeta = (cancion, indice) => {
 
   const h1Overlay = document.createElement("h1");
   h1Overlay.classList.add("titulo");
-  h1Overlay.textContent = `${(indice + 1).toString().padStart(2, "0")} > ${
-    cancion.nombre
-  } <`;
+  h1Overlay.textContent = `${cancion.nombre}`;
 
   overlay.appendChild(h1Overlay);
   overlay.appendChild(tiempo);
