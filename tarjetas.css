@@ -29,16 +29,19 @@ button {
   text-align: center;
   border-radius: 4px;
   margin: 0;
+  user-select: none;
   pointer-events: none;
   color: #eeeeee;
   transition: transform 100ms ease;
 }
 
 .tiempo {
+  user-select: none;
   transition: transform 100ms ease;
 }
 
 .duracion {
+  user-select: none;
   transition: transform 100ms ease;
 }
 
@@ -62,6 +65,7 @@ button {
 .miniatura img {
   width: 100%;
   height: auto;
+  user-select: none;
   transition: transform 0.25s ease-in-out;
 }
 
