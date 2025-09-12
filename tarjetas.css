@@ -13,7 +13,7 @@ body {
 button {
   border: none;
   margin: 0;
-  width: 50%;
+  width: 100%;
   cursor: pointer;
   position: relative;
   overflow: hidden;
@@ -22,24 +22,19 @@ button {
 }
 
 .titulo {
-  font-family: Arial;
-  font-size: 14px;
-  width: 40%;
-  word-break: break-all;
-  text-align: center;
-  border-radius: 4px;
-  margin: 0;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  font-weight: bold;
+  word-break: break-word;
+  text-align: left;
   user-select: none;
+  width: 61%;
   pointer-events: none;
   color: #eeeeee;
   transition: transform 100ms ease;
 }
 
-.tiempo {
-  user-select: none;
-  transition: transform 100ms ease;
-}
-
+.tiempo,
 .duracion {
   user-select: none;
   transition: transform 100ms ease;
@@ -57,46 +52,8 @@ button {
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 1rem;
   width: 100%;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-}
-
-.miniatura {
-  display: flex;
-  flex-shrink: 0;
-  overflow: hidden;
-  position: relative;
-  user-select: none;
-}
-
-.miniatura img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  user-select: none;
-}
-
-.duracion,
-.vistas,
-.tiempo {
-  position: absolute;
-  background: rgba(0, 0, 0, 0.7);
-  color: #eeeeee;
-  font-size: 12px;
-  font-family: system-ui;
-  padding: 2px 6px;
-  border-radius: 3px;
-  pointer-events: none;
-}
-
-.duracion {
-  bottom: 6px;
-  right: 12px;
-}
-
-.tiempo {
-  top: 12px;
-  left: 6px;
 }
 
 .tarjeta-envoltura {
@@ -116,6 +73,52 @@ button {
   justify-content: space-between;
   width: 100%;
   transition: transform 100ms ease;
+}
+
+.tarjeta-contenido {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-right: 1rem;
+}
+
+.miniatura {
+  width: 8rem;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+  user-select: none;
+}
+
+.miniatura img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+.duracion,
+.vistas,
+.tiempo {
+  position: absolute;
+  background: rgba(0, 0, 0, 0.7);
+  color: #eeeeee;
+  font-size: 12px;
+  font-family: system-ui, sans-serif;
+  padding: 2px 6px;
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.duracion {
+  bottom: 0px;
+  right: 12px;
+}
+
+.tiempo {
+  top: 12px;
+  left: 10px;
 }
 
 .lateral-izquierdo {
