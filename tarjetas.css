@@ -150,7 +150,7 @@ button {
   height: 0px;
   border-top: 0.4rem solid transparent;
   border-bottom: 0.4rem solid transparent;
-  border-right: 0.4rem solid #9147ff;
+  border-right: 0.5rem solid #9147ff;
   transform-origin: left center;
   transition: transform 100ms ease;
 }
@@ -167,7 +167,7 @@ button {
   height: 0px;
   border-left: 0.4rem solid transparent;
   border-right: 0.4rem solid transparent;
-  border-top: 0.4rem solid #9147ff;
+  border-top: 0.5rem solid #9147ff;
   transform-origin: center bottom;
   transition: transform 100ms ease;
 }

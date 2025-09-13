@@ -68,6 +68,8 @@ const titulos = ["titulo", "tiempo", "duracion"];
 
 let indiceActual = 0;
 
+const coloresBotones = {};
+
 const formatearTiempo = (segundos) => {
   const m = Math.floor(segundos / 60)
     .toString()
@@ -76,6 +78,22 @@ const formatearTiempo = (segundos) => {
     .toString()
     .padStart(2, "0");
   return `${m}:${s}`;
+};
+
+// Aplica estilos solo al botón activo y limpia los demás
+const actualizarEstilosBotonesUnicoActivo = (botonActivoId) => {
+  document.querySelectorAll(".tarjeta-envoltura > button").forEach((boton) => {
+    if (boton.id === botonActivoId) {
+      const color = coloresBotones[boton.id];
+      if (color) {
+        setAccentColor(color.r, color.g, color.b, boton);
+      }
+    } else {
+      boton.style.background = "";
+      boton.style.color = "";
+      boton.style.boxShadow = "";
+    }
+  });
 };
 
 const resetearEstado = (excluirIndice = null) => {
@@ -101,6 +119,8 @@ const resetearEstado = (excluirIndice = null) => {
     .forEach((boton, idx) => {
       if (idx !== excluirIndice) {
         boton.style.background = "";
+        boton.style.color = "";
+        boton.style.boxShadow = "";
       }
       boton.style.transform = "";
 
@@ -161,6 +181,7 @@ const activarAudio = (audio, boton, duracionElem, tarjeta, indice, overlay) => {
     overlay.style.background =
       "linear-gradient(to right, red 0%, transparent 0%)";
   }
+
   const h1Overlay = overlay.querySelector("h1");
   const tiempo = overlay.querySelector(".tiempo");
   const duracion = overlay.querySelector(".duracion");
@@ -177,9 +198,101 @@ const activarAudio = (audio, boton, duracionElem, tarjeta, indice, overlay) => {
   const h1 = overlay.querySelector("h1");
   h1.textContent = `▶️ ${cancionesBlurryface[indice].nombre}`;
 
+  // Pausar otros audios y limpiar sus estilos
+  document.querySelectorAll("audio").forEach((a) => {
+    if (a !== audio) {
+      a.pause();
+      a.currentTime = 0;
+      const b = a.parentElement.querySelector("button");
+      if (b) {
+        b.style.background = "";
+        b.style.color = "";
+        b.style.boxShadow = "";
+      }
+    }
+  });
+
+  // Aplicar estilo solo al botón activo
+  actualizarEstilosBotonesUnicoActivo(boton.id);
+
   audio.play();
   indiceActual = indice;
 };
+
+const canvas = document.createElement("canvas");
+const ctx = canvas.getContext("2d");
+
+function setAccentColor(r, g, b, boton) {
+  const rgb = `rgb(${r}, ${g}, ${b})`;
+  if (boton) {
+    boton.style.background = `linear-gradient(-90deg, ${rgb}, #000)`;
+    boton.style.boxShadow = `0 10px 30px rgba(${r}, ${g}, ${b}, 0.15)`;
+    const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    boton.style.color = luminance > 0.55 ? "#000" : "#fff";
+    boton.style.transition =
+      "background 0.5s ease, box-shadow 0.5s ease, color 0.5s ease";
+  }
+}
+
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const clone = new Image();
+    try {
+      const srcUrl = new URL(src, location.href);
+      if (srcUrl.origin !== location.origin && location.protocol !== "file:") {
+        clone.crossOrigin = "Anonymous";
+      }
+    } catch (e) {}
+    clone.onload = () => resolve(clone);
+    clone.onerror = () =>
+      reject(
+        new Error("No se pudo cargar la imagen. Comprueba la ruta en src.")
+      );
+    clone.src = src;
+    if (clone.complete && clone.naturalWidth) resolve(clone);
+  });
+}
+
+function getAverageColor(imgEl, size = 40) {
+  const w = size;
+  const ratio = imgEl.naturalWidth
+    ? imgEl.naturalHeight / imgEl.naturalWidth
+    : 1;
+  const h = Math.max(1, Math.round(size * ratio));
+  canvas.width = w;
+  canvas.height = h;
+  ctx.clearRect(0, 0, w, h);
+  ctx.drawImage(imgEl, 0, 0, w, h);
+  const data = ctx.getImageData(0, 0, w, h).data;
+  let r = 0,
+    g = 0,
+    b = 0,
+    count = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    r += data[i];
+    g += data[i + 1];
+    b += data[i + 2];
+    count++;
+  }
+  return {
+    r: Math.round(r / count),
+    g: Math.round(g / count),
+    b: Math.round(b / count),
+  };
+}
+
+async function applyCoverColor(src, boton) {
+  try {
+    const loaded = await loadImage(src);
+    const { r, g, b } = getAverageColor(loaded, 40);
+    coloresBotones[boton.id] = { r, g, b };
+    setAccentColor(r, g, b, boton);
+  } catch (err) {
+    console.error(err);
+    coloresBotones[boton.id] = { r: 30, g: 144, b: 255 }; // fallback DodgerBlue
+    setAccentColor(30, 144, 255, boton);
+  }
+}
 
 const crearTarjeta = (cancion, indice) => {
   const tarjetaEnvoltura = document.createElement("section");
@@ -199,6 +312,7 @@ const crearTarjeta = (cancion, indice) => {
   const imagen = document.createElement("img");
   imagen.src = "/Blurryface.png";
   imagen.alt = "clip thumbnail";
+  imagen.style.boxShadow = "-10px 0 15px -5px rgba(0,0,0,0.5)";
   miniatura.appendChild(imagen);
 
   const enlace = document.createElement("a");
@@ -215,6 +329,7 @@ const crearTarjeta = (cancion, indice) => {
   const audio = document.createElement("audio");
   audio.id = id + "_audio";
   audio.src = `twenty one pilots - ${cancion.nombre}.mp3`;
+
   audio.addEventListener("loadedmetadata", () => {
     duracion.textContent = `00:00 / ${formatearTiempo(audio.duration)}`;
   });
@@ -258,6 +373,7 @@ const crearTarjeta = (cancion, indice) => {
   tarjetaEnvoltura.style.position = "relative";
 
   overlay.addEventListener("click", () => {
+    applyCoverColor(imagen.src, boton);
     boton.click();
   });
 
@@ -278,27 +394,20 @@ cancionesBlurryface.forEach((cancion, i) => {
   seccionPrincipal.appendChild(tarjetaEnvoltura);
   boton.addEventListener("click", () => {
     if (audio.paused) {
-      document.querySelectorAll("audio").forEach((a) => {
-        if (a !== audio) {
-          a.pause();
-          a.currentTime = 0;
-          if (a._timeUpdateFunc) {
-            a.removeEventListener("timeupdate", a._timeUpdateFunc);
-            a._timeUpdateFunc = null;
-          }
-        }
-      });
-      resetearEstado(i);
+      resetearEstado(); // limpiar todo
+
       activarAudio(audio, boton, duracion, tarjeta, i, overlay);
-      const h1Overlay = overlay.querySelector("h1");
-      h1Overlay.textContent = `▶️ ${cancionesBlurryface[i].nombre}`;
     } else {
-      const h1Overlay = overlay.querySelector("h1");
       audio.pause();
+      const h1Overlay = overlay.querySelector("h1");
       h1Overlay.textContent = `⏸️ ${cancionesBlurryface[i].nombre}`;
       const progreso = (audio.currentTime / audio.duration) * 100 || 0;
       overlay.style.background = `linear-gradient(to right, #9147ff88 ${progreso}%, transparent ${progreso}%)`;
-      resetearEstado(indiceActual);
+
+      resetearEstado(i);
+      boton.style.background = "";
+      boton.style.color = "";
+      boton.style.boxShadow = "";
     }
   });
 
