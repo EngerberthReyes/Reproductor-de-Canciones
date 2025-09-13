@@ -1,0 +1,73 @@
+import express from "express";
+import cors from "cors";
+import fs from "fs/promises";
+import path from "path";
+import { parseFile } from "music-metadata";
+
+const app = express();
+
+app.use(cors());
+app.use("/Canciones", express.static(path.join(process.cwd(), "Canciones")));
+app.use("/imagenes", express.static(path.join(process.cwd(), "imagenes")));
+
+// Asegurarse de que la carpeta de imágenes exista
+await fs.mkdir(path.join(process.cwd(), "imagenes"), { recursive: true });
+
+async function extraerImagen(archivoPath) {
+  try {
+    const metadata = await parseFile(archivoPath);
+    const picture = metadata.common.picture?.[0];
+    if (picture) {
+      const extension = picture.format.split("/")[1]; // ej: "jpeg", "png"
+      const nombreImagen =
+        path.basename(archivoPath, path.extname(archivoPath)) + "." + extension;
+      const rutaImagen = path.join("imagenes", nombreImagen);
+      await fs.writeFile(rutaImagen, picture.data);
+      return "/" + rutaImagen.replace(/\\/g, "/"); // ruta relativa para el navegador
+    }
+  } catch (err) {
+    console.error("Error al extraer imagen:", archivoPath, err.message);
+  }
+  // Imagen por defecto si no hay
+  return "/imagenes/Blurryface.png";
+}
+
+app.get("/archivos", async (req, res) => {
+  try {
+    const carpeta = "Canciones";
+    const archivos = await fs.readdir(carpeta);
+
+    const resultado = [];
+
+    for (const archivo of archivos) {
+      const rutaArchivo = path.join(carpeta, archivo);
+
+      // Leer metadatos
+      const metadata = await parseFile(rutaArchivo);
+      const numero = metadata.common.track?.no || null;
+      const titulo = metadata.common.title || archivo.replace(/\.mp3$/i, "");
+      const artista = metadata.common.artist || "Desconocido";
+
+      // Extraer imagen
+      const imagen = await extraerImagen(rutaArchivo);
+
+      resultado.push({
+        numero,
+        nombre: titulo,
+        artista,
+        ruta: `/canciones/${archivo}`, // ruta para reproducir
+        imagen,
+      });
+    }
+
+    console.log(resultado);
+    res.json(resultado);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Error al leer directorio o metadatos" });
+  }
+});
+
+app.listen(5500, () => {
+  console.log("Servidor escuchando en http://localhost:5500");
+});

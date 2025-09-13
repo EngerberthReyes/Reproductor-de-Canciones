@@ -1,0 +1,26 @@
+{
+  "name": "reproductor-de-blurryface",
+  "version": "1.0.0",
+  "description": "",
+  "main": "script.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/EngerberthReyes/Tarjetas-Estilo-Twitch-Con-El-Album-de-BlurryFace.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/EngerberthReyes/Tarjetas-Estilo-Twitch-Con-El-Album-de-BlurryFace/issues"
+  },
+  "homepage": "https://github.com/EngerberthReyes/Tarjetas-Estilo-Twitch-Con-El-Album-de-BlurryFace#readme",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "music-metadata": "^11.8.3"
+  }
+}
