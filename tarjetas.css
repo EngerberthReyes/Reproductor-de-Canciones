@@ -89,11 +89,11 @@ button {
   overflow: hidden;
   position: relative;
   user-select: none;
-  background-image: url("/Blurryface.png");
+  /* background-image: url("/Blurryface.png"); */
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  box-shadow: -5px 0px 8px 8px #000000 inset;
+  box-shadow: rgb(0 0 0) 20px 0px 14px 0px inset;
 }
 
 .miniatura img {
@@ -186,5 +186,5 @@ button {
 .tarjeta-envoltura:hover .titulo,
 .tarjeta-envoltura:hover .duracion,
 .tarjeta-envoltura:hover .tiempo {
-  transform: translate3d(0.4rem, -0.4rem, 0);
+  transform: translate3d(6px, -6px, 0px);
 }

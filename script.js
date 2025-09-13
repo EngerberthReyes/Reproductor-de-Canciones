@@ -26,18 +26,23 @@ const getAverageColor = (img, callback) => {
   img.onerror = () => callback([145, 71, 255]); // fallback morado
 };
 
-const applyCoverColor = (src, boton) => {
+const applyCoverColor = (src, boton, indice) => {
   const img = new Image();
   img.src = src;
   getAverageColor(img, (rgb) => {
     const [r, g, b] = rgb;
+    const miniaturaReproduciendo = document.querySelectorAll(".miniatura");
     boton.style.background = `linear-gradient(-90deg, rgba(${r}, ${g}, ${b}, 1), rgba(0, 0, 0, 1))`;
+    miniaturaReproduciendo[
+      indice
+    ].style.boxShadow = `20px 0px 14px 0px rgba(${r}, ${g}, ${b}, 1) inset`;
+
     boton.style.color = "#fff";
     boton.style.boxShadow = `0 0 20px rgba(${r}, ${g}, ${b}, 0.7)`;
   });
 };
 
-const clearButtonColor = (boton) => {
+const clearButtonColor = (boton, indice) => {
   boton.style.background = "";
   boton.style.color = "";
   boton.style.boxShadow = "";
@@ -48,58 +53,72 @@ const cancionesBlurryface = [
   {
     nombre: "Heavydirtysoul",
     url: "https://open.spotify.com/intl-es/track/7i9763l5SSfOnqZ35VOcfy?si=766aa0a2fd7e4c90",
+    imagen: "/Blurryface.png",
   },
   {
     nombre: "Stressed Out",
     url: "https://open.spotify.com/intl-es/track/3CRDbSIZ4r5MsZ0YwxuEkn?si=83fbc6f832154640",
+    imagen: "/Blurryface.png",
   },
   {
     nombre: "Ride",
     url: "https://open.spotify.com/intl-es/track/2Z8WuEywRWYTKe1NybPQEW?si=e8df53eccd6f4e3d",
+    imagen: "/Blurryface.png",
   },
   {
     nombre: "Fairly Local",
     url: "https://open.spotify.com/intl-es/track/1s9xuJxhYM0LdVqksjegcg?si=3ba8efb652e049eb",
+    imagen: "/Blurryface.png",
   },
   {
     nombre: "Tear in My Heart",
     url: "https://open.spotify.com/intl-es/track/3bnVBN67NBEzedqQuWrpP4?si=282796fa2dce4a75",
+    imagen: "/Blurryface.png",
   },
   {
     nombre: "Lane Boy",
     url: "https://open.spotify.com/intl-es/track/2P61EK6DMGyVyssLWS4fKy?si=12a9a46e03544192",
+    imagen: "/Blurryface.png",
   },
   {
     nombre: "The Judge",
     url: "https://open.spotify.com/intl-es/track/1lguQJjlNrIOoOylYVZN3M?si=846f266e005b475a",
+    imagen: "/Blurryface.png",
   },
   {
     nombre: "Doubt",
     url: "https://open.spotify.com/intl-es/track/57yL3161hUMuw06zzzUCHi?si=b7e6d498ff104a06",
+    imagen: "/Blurryface.png",
   },
   {
     nombre: "Polarize",
     url: "https://open.spotify.com/intl-es/track/6GmkJJMe9U1tEcrJ3Hq3A1?si=6f287487d9024c15",
+    imagen: "/Blurryface.png",
   },
   {
     nombre: "We Don't Believe What's on TV",
     url: "https://open.spotify.com/intl-es/track/22OqansuvEMQu9W0EfiGTI?si=43353b8b99804c18",
+    imagen: "/Blurryface.png",
   },
   {
     nombre: "Message Man",
     url: "https://open.spotify.com/intl-es/track/4Oyl6oYSNeeZZP0OAxPVaU?si=d4eace1e1f9f4233",
+    imagen: "/Blurryface.png",
   },
   {
     nombre: "Hometown",
     url: "https://open.spotify.com/intl-es/track/40sRwFjfrRnaTdYPJIg4CP?si=0d2476843f7a43d1",
+    imagen: "/Blurryface.png",
   },
   {
     nombre: "Not Today",
     url: "https://open.spotify.com/intl-es/track/7qxjGHW485TL8ciwkHD5MK?si=0e6ee6713421466a",
+    imagen: "/Blurryface.png",
   },
   {
     nombre: "Goner",
     url: "https://open.spotify.com/intl-es/track/5P3yUXUC9rZPJPNmYGKEAz?si=302f5e3b15c4489f",
+    imagen: "/Blurryface.png",
   },
 ];
 
@@ -135,6 +154,11 @@ const resetearEstado = (excluirIndice = null) => {
       el.style.transform = "";
     })
   );
+  document.querySelectorAll(".miniatura").forEach((el, idx) => {
+    if (idx !== excluirIndice) {
+      el.style.boxShadow = "";
+    }
+  });
 
   titulos.forEach((clase) =>
     document.querySelectorAll(`.${clase}`).forEach((el) => {
@@ -145,7 +169,7 @@ const resetearEstado = (excluirIndice = null) => {
   document
     .querySelectorAll(".tarjeta-envoltura > button")
     .forEach((boton, idx) => {
-      if (idx !== excluirIndice) clearButtonColor(boton);
+      if (idx !== excluirIndice) clearButtonColor(boton, idx);
       boton.style.transform = "";
 
       const audio = boton.parentElement.querySelector("audio");
@@ -217,7 +241,7 @@ const activarAudio = (audio, boton, duracionElem, tarjeta, indice, overlay) => {
   h1Overlay.textContent = `▶️ ${cancionesBlurryface[indice].nombre}`;
 
   // aplicar RGB al botón
-  applyCoverColor("/Blurryface.png", boton);
+  applyCoverColor(cancionesBlurryface[indice].imagen, boton, indice);
 
   audio.play();
   indiceActual = indice;
@@ -242,11 +266,12 @@ const crearTarjeta = (cancion, indice) => {
   const imagen = document.createElement("img");
   imagen.src = "/Blurryface.png";
   imagen.alt = "clip thumbnail";
-
+  miniatura.style.backgroundImage = `url("${cancionesBlurryface[indiceActual].imagen}")`;
   const enlace = document.createElement("a");
   enlace.href = cancionesBlurryface[indice].url;
   enlace.target = "_blank";
   enlace.title = `${cancionesBlurryface[indice].nombre} en Spotify`;
+
   enlace.appendChild(miniatura);
   tarjeta.appendChild(enlace);
 
@@ -330,7 +355,6 @@ cancionesBlurryface.forEach((cancion, i) => {
       audio.pause();
       const h1Overlay = overlay.querySelector("h1");
       h1Overlay.textContent = `⏸️ ${cancionesBlurryface[i].nombre}`;
-      clearButtonColor(boton);
       const progreso = (audio.currentTime / audio.duration) * 100 || 0;
       overlay.style.background = `linear-gradient(to right, #9147ff88 ${progreso}%, transparent ${progreso}%)`;
       resetearEstado(indiceActual);
@@ -340,7 +364,7 @@ cancionesBlurryface.forEach((cancion, i) => {
   audio.addEventListener("ended", () => {
     const h1 = overlay.querySelector("h1");
     h1.textContent = `▶️ ${cancionesBlurryface[i].nombre}`;
-    clearButtonColor(boton);
+    clearButtonColor(boton, indiceActual);
 
     const siguienteIndice = (indiceActual + 1) % cancionesBlurryface.length;
     const siguienteBoton = document.getElementById(
