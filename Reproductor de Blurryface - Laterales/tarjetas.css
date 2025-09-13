@@ -191,3 +191,7 @@ button {
 .tarjeta-envoltura:hover .tiempo {
   transform: translate3d(6px, -6px, 0px);
 }
+
+.tarjeta-envoltura:hover .overlay {
+  transform: translate3d(6px, -5px, 0px);
+}
