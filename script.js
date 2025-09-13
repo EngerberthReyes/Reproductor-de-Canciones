@@ -368,12 +368,7 @@ cancionesBlurryface.forEach((cancion, i) => {
           el.style.left = "0";
         }
       });
-      document.querySelectorAll(".miniatura").forEach((el, idx) => {
-        if (idx === indiceActual) {
-          el.style.boxShadow = "";
-        }
-      });
-      clearButtonColor(boton, indiceActual);
+
       const progreso = (audio.currentTime / audio.duration) * 100 || 0;
       overlay.style.background = `linear-gradient(to right, #9147ff88 ${progreso}%, transparent ${progreso}%)`;
       resetearEstado(indiceActual);
