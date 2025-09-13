@@ -176,6 +176,10 @@ button {
   transition: transform 100ms ease;
 }
 
+.overlay {
+  transition: transform 100ms ease;
+}
+
 .tarjeta-envoltura:hover .esquina-inferior {
   transform: translateX(0.4rem) scale(1);
 }

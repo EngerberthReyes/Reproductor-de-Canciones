@@ -1,54 +1,3 @@
-// === FUNCIONES RGB ===
-const getAverageColor = (img, callback) => {
-  const canvas = document.createElement("canvas");
-  const ctx = canvas.getContext("2d");
-  img.crossOrigin = "Anonymous";
-  img.onload = () => {
-    canvas.width = img.width;
-    canvas.height = img.height;
-    ctx.drawImage(img, 0, 0, img.width, img.height);
-    const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-    let r = 0,
-      g = 0,
-      b = 0,
-      count = 0;
-    for (let i = 0; i < data.length; i += 4) {
-      r += data[i];
-      g += data[i + 1];
-      b += data[i + 2];
-      count++;
-    }
-    r = Math.floor(r / count);
-    g = Math.floor(g / count);
-    b = Math.floor(b / count);
-    callback([r, g, b]);
-  };
-  img.onerror = () => callback([145, 71, 255]); // fallback morado
-};
-
-const applyCoverColor = (src, boton, indice) => {
-  const img = new Image();
-  img.src = src;
-  getAverageColor(img, (rgb) => {
-    const [r, g, b] = rgb;
-    const miniaturaReproduciendo = document.querySelectorAll(".miniatura");
-    boton.style.background = `linear-gradient(-90deg, rgba(${r}, ${g}, ${b}, 1), rgba(0, 0, 0, 1))`;
-    miniaturaReproduciendo[
-      indice
-    ].style.boxShadow = `20px 0px 14px 0px rgba(${r}, ${g}, ${b}, 1) inset`;
-
-    boton.style.color = "#fff";
-    boton.style.boxShadow = `0 0 20px rgba(${r}, ${g}, ${b}, 0.7)`;
-  });
-};
-
-const clearButtonColor = (boton, indice) => {
-  boton.style.background = "";
-  boton.style.color = "";
-  boton.style.boxShadow = "";
-};
-
-// === DATOS ===
 const cancionesBlurryface = [
   {
     nombre: "Heavydirtysoul",
@@ -130,9 +79,58 @@ const clasesLaterales = [
 ];
 
 const titulos = ["titulo", "tiempo", "duracion"];
+
+const getAverageColor = (img, callback) => {
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  img.crossOrigin = "Anonymous";
+  img.onload = () => {
+    canvas.width = img.width;
+    canvas.height = img.height;
+    ctx.drawImage(img, 0, 0, img.width, img.height);
+    const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    let r = 0,
+      g = 0,
+      b = 0,
+      count = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      r += data[i];
+      g += data[i + 1];
+      b += data[i + 2];
+      count++;
+    }
+    r = Math.floor(r / count);
+    g = Math.floor(g / count);
+    b = Math.floor(b / count);
+    callback([r, g, b]);
+  };
+  img.onerror = () => callback([145, 71, 255]);
+};
+
+const applyCoverColor = (src, boton, indice) => {
+  const img = new Image();
+  img.src = src;
+  getAverageColor(img, (rgb) => {
+    const [r, g, b] = rgb;
+    const miniaturaReproduciendo = document.querySelectorAll(".miniatura");
+    boton.style.background = `linear-gradient(-90deg, rgba(${r}, ${g}, ${b}, 1), rgba(0, 0, 0, 1))`;
+    miniaturaReproduciendo[
+      indice
+    ].style.boxShadow = `20px 0px 14px 0px rgba(${r}, ${g}, ${b}, 1) inset`;
+
+    boton.style.color = "#fff";
+    boton.style.boxShadow = `0 0 20px rgba(${r}, ${g}, ${b}, 0.7)`;
+  });
+};
+
+const clearButtonColor = (boton, indice) => {
+  boton.style.background = "";
+  boton.style.color = "";
+  boton.style.boxShadow = "";
+};
+
 let indiceActual = 0;
 
-// === FUNCIONES AUX ===
 const formatearTiempo = (segundos) => {
   const m = Math.floor(segundos / 60)
     .toString()
@@ -197,7 +195,10 @@ const resetearEstado = (excluirIndice = null) => {
         }
       }
 
-      if (overlay && idx !== excluirIndice) overlay.style.background = "";
+      if (overlay && idx !== excluirIndice) {
+        overlay.style.background = "";
+        overlay.style.transform = "";
+      }
       if (idx !== excluirIndice) {
         const h1 = boton.querySelector("h1");
         if (h1) h1.textContent = `${cancionesBlurryface[idx].nombre}`;
@@ -237,17 +238,19 @@ const activarAudio = (audio, boton, duracionElem, tarjeta, indice, overlay) => {
   const esquinasInf = document.querySelectorAll(".esquina-inferior");
   esquinasSup[indice].style.transform = "translateY(-0.4rem) scale(1)";
   esquinasInf[indice].style.transform = "translateX(0.4rem) scale(1)";
-
+  document.querySelectorAll(".overlay").forEach((el, idx) => {
+    if (idx === indice) {
+      el.style.transform = "translate3d(6px, -5px, 0px)";
+    }
+  });
   h1Overlay.textContent = `▶️ ${cancionesBlurryface[indice].nombre}`;
 
-  // aplicar RGB al botón
   applyCoverColor(cancionesBlurryface[indice].imagen, boton, indice);
 
   audio.play();
   indiceActual = indice;
 };
 
-// === CREAR TARJETA ===
 const crearTarjeta = (cancion, indice) => {
   const tarjetaEnvoltura = document.createElement("section");
   tarjetaEnvoltura.classList.add("tarjeta-envoltura");
@@ -290,8 +293,6 @@ const crearTarjeta = (cancion, indice) => {
   overlay.classList.add("overlay");
   Object.assign(overlay.style, {
     position: "absolute",
-    top: "-6px",
-    left: "6px",
     width: "100%",
     height: "100%",
     cursor: "pointer",
@@ -326,7 +327,6 @@ const crearTarjeta = (cancion, indice) => {
   return { tarjetaEnvoltura, boton, audio, duracion, tarjeta, overlay };
 };
 
-// === INICIALIZAR ===
 const seccion = document.createElement("section");
 seccion.classList.add("seccion");
 const seccionPrincipal = document.createElement("section");
@@ -349,12 +349,6 @@ cancionesBlurryface.forEach((cancion, i) => {
           }
         }
       });
-      document.querySelectorAll(".overlay").forEach((el, idx) => {
-        if (idx === indiceActual) {
-          el.style.top = "-5px";
-          el.style.left = "6px";
-        }
-      });
 
       resetearEstado(i);
       activarAudio(audio, boton, duracion, tarjeta, i, overlay);
@@ -364,11 +358,9 @@ cancionesBlurryface.forEach((cancion, i) => {
       h1Overlay.textContent = `⏸️ ${cancionesBlurryface[i].nombre}`;
       document.querySelectorAll(".overlay").forEach((el, idx) => {
         if (idx === indiceActual) {
-          el.style.top = "0";
-          el.style.left = "0";
+          el.style.transform = "";
         }
       });
-
       const progreso = (audio.currentTime / audio.duration) * 100 || 0;
       overlay.style.background = `linear-gradient(to right, #9147ff88 ${progreso}%, transparent ${progreso}%)`;
       resetearEstado(indiceActual);
