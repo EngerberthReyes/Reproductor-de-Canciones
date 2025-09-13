@@ -83,12 +83,16 @@ button {
 }
 
 .miniatura {
-  flex-shrink: 0;
-  width: 160px;
-  height: 90px;
+  width: 8rem;
+  height: 6rem;
   overflow: hidden;
   position: relative;
   user-select: none;
+  background-image: url("/Blurryface.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  box-shadow: -5px 0px 8px 8px #000000 inset;
 }
 
 .miniatura img {
@@ -120,6 +124,7 @@ button {
   top: 12px;
   left: 10px;
 }
+
 .lateral-izquierdo {
   position: absolute;
   top: 0px;

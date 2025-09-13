@@ -1,3 +1,49 @@
+// === FUNCIONES RGB ===
+const getAverageColor = (img, callback) => {
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  img.crossOrigin = "Anonymous";
+  img.onload = () => {
+    canvas.width = img.width;
+    canvas.height = img.height;
+    ctx.drawImage(img, 0, 0, img.width, img.height);
+    const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    let r = 0,
+      g = 0,
+      b = 0,
+      count = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      r += data[i];
+      g += data[i + 1];
+      b += data[i + 2];
+      count++;
+    }
+    r = Math.floor(r / count);
+    g = Math.floor(g / count);
+    b = Math.floor(b / count);
+    callback([r, g, b]);
+  };
+  img.onerror = () => callback([145, 71, 255]); // fallback morado
+};
+
+const applyCoverColor = (src, boton) => {
+  const img = new Image();
+  img.src = src;
+  getAverageColor(img, (rgb) => {
+    const [r, g, b] = rgb;
+    boton.style.background = `linear-gradient(-90deg, rgba(${r}, ${g}, ${b}, 1), rgba(0, 0, 0, 1))`;
+    boton.style.color = "#fff";
+    boton.style.boxShadow = `0 0 20px rgba(${r}, ${g}, ${b}, 0.7)`;
+  });
+};
+
+const clearButtonColor = (boton) => {
+  boton.style.background = "";
+  boton.style.color = "";
+  boton.style.boxShadow = "";
+};
+
+// === DATOS ===
 const cancionesBlurryface = [
   {
     nombre: "Heavydirtysoul",
@@ -65,9 +111,9 @@ const clasesLaterales = [
 ];
 
 const titulos = ["titulo", "tiempo", "duracion"];
-
 let indiceActual = 0;
 
+// === FUNCIONES AUX ===
 const formatearTiempo = (segundos) => {
   const m = Math.floor(segundos / 60)
     .toString()
@@ -99,9 +145,7 @@ const resetearEstado = (excluirIndice = null) => {
   document
     .querySelectorAll(".tarjeta-envoltura > button")
     .forEach((boton, idx) => {
-      if (idx !== excluirIndice) {
-        boton.style.background = "";
-      }
+      if (idx !== excluirIndice) clearButtonColor(boton);
       boton.style.transform = "";
 
       const audio = boton.parentElement.querySelector("audio");
@@ -129,15 +173,10 @@ const resetearEstado = (excluirIndice = null) => {
         }
       }
 
-      if (overlay && idx !== excluirIndice) {
-        overlay.style.background = "";
-      }
-
+      if (overlay && idx !== excluirIndice) overlay.style.background = "";
       if (idx !== excluirIndice) {
         const h1 = boton.querySelector("h1");
-        if (h1) {
-          h1.textContent = `${cancionesBlurryface[idx].nombre}`;
-        }
+        if (h1) h1.textContent = `${cancionesBlurryface[idx].nombre}`;
       }
     });
 };
@@ -161,6 +200,7 @@ const activarAudio = (audio, boton, duracionElem, tarjeta, indice, overlay) => {
     overlay.style.background =
       "linear-gradient(to right, red 0%, transparent 0%)";
   }
+
   const h1Overlay = overlay.querySelector("h1");
   const tiempo = overlay.querySelector(".tiempo");
   const duracion = overlay.querySelector(".duracion");
@@ -174,13 +214,16 @@ const activarAudio = (audio, boton, duracionElem, tarjeta, indice, overlay) => {
   esquinasSup[indice].style.transform = "translateY(-0.4rem) scale(1)";
   esquinasInf[indice].style.transform = "translateX(0.4rem) scale(1)";
 
-  const h1 = overlay.querySelector("h1");
-  h1.textContent = `▶️ ${cancionesBlurryface[indice].nombre}`;
+  h1Overlay.textContent = `▶️ ${cancionesBlurryface[indice].nombre}`;
+
+  // aplicar RGB al botón
+  applyCoverColor("/Blurryface.png", boton);
 
   audio.play();
   indiceActual = indice;
 };
 
+// === CREAR TARJETA ===
 const crearTarjeta = (cancion, indice) => {
   const tarjetaEnvoltura = document.createElement("section");
   tarjetaEnvoltura.classList.add("tarjeta-envoltura");
@@ -199,7 +242,6 @@ const crearTarjeta = (cancion, indice) => {
   const imagen = document.createElement("img");
   imagen.src = "/Blurryface.png";
   imagen.alt = "clip thumbnail";
-  miniatura.appendChild(imagen);
 
   const enlace = document.createElement("a");
   enlace.href = cancionesBlurryface[indice].url;
@@ -251,24 +293,17 @@ const crearTarjeta = (cancion, indice) => {
   h1Overlay.classList.add("titulo");
   h1Overlay.textContent = `${cancion.nombre}`;
 
-  overlay.appendChild(h1Overlay);
-  overlay.appendChild(tiempo);
-  overlay.appendChild(duracion);
-
+  overlay.append(h1Overlay, tiempo, duracion);
   tarjetaEnvoltura.style.position = "relative";
-
-  overlay.addEventListener("click", () => {
-    boton.click();
-  });
+  overlay.addEventListener("click", () => boton.click());
 
   tarjetaEnvoltura.append(boton, audio, tarjeta, overlay);
-
   return { tarjetaEnvoltura, boton, audio, duracion, tarjeta, overlay };
 };
 
+// === INICIALIZAR ===
 const seccion = document.createElement("section");
 seccion.classList.add("seccion");
-
 const seccionPrincipal = document.createElement("section");
 seccionPrincipal.classList.add("seccionPrincipal");
 
@@ -276,6 +311,7 @@ cancionesBlurryface.forEach((cancion, i) => {
   const { tarjetaEnvoltura, boton, audio, duracion, tarjeta, overlay } =
     crearTarjeta(cancion, i);
   seccionPrincipal.appendChild(tarjetaEnvoltura);
+
   boton.addEventListener("click", () => {
     if (audio.paused) {
       document.querySelectorAll("audio").forEach((a) => {
@@ -290,12 +326,11 @@ cancionesBlurryface.forEach((cancion, i) => {
       });
       resetearEstado(i);
       activarAudio(audio, boton, duracion, tarjeta, i, overlay);
-      const h1Overlay = overlay.querySelector("h1");
-      h1Overlay.textContent = `▶️ ${cancionesBlurryface[i].nombre}`;
     } else {
-      const h1Overlay = overlay.querySelector("h1");
       audio.pause();
+      const h1Overlay = overlay.querySelector("h1");
       h1Overlay.textContent = `⏸️ ${cancionesBlurryface[i].nombre}`;
+      clearButtonColor(boton);
       const progreso = (audio.currentTime / audio.duration) * 100 || 0;
       overlay.style.background = `linear-gradient(to right, #9147ff88 ${progreso}%, transparent ${progreso}%)`;
       resetearEstado(indiceActual);
@@ -304,8 +339,8 @@ cancionesBlurryface.forEach((cancion, i) => {
 
   audio.addEventListener("ended", () => {
     const h1 = overlay.querySelector("h1");
-
     h1.textContent = `▶️ ${cancionesBlurryface[i].nombre}`;
+    clearButtonColor(boton);
 
     const siguienteIndice = (indiceActual + 1) % cancionesBlurryface.length;
     const siguienteBoton = document.getElementById(
