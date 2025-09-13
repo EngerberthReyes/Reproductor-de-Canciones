@@ -349,12 +349,30 @@ cancionesBlurryface.forEach((cancion, i) => {
           }
         }
       });
+      document.querySelectorAll(".overlay").forEach((el, idx) => {
+        if (idx === indiceActual) {
+          el.style.top = "-5px";
+          el.style.left = "6px";
+        }
+      });
+
       resetearEstado(i);
       activarAudio(audio, boton, duracion, tarjeta, i, overlay);
     } else {
       audio.pause();
       const h1Overlay = overlay.querySelector("h1");
       h1Overlay.textContent = `⏸️ ${cancionesBlurryface[i].nombre}`;
+      document.querySelectorAll(".overlay").forEach((el, idx) => {
+        if (idx === indiceActual) {
+          el.style.top = "0";
+          el.style.left = "0";
+        }
+      });
+      document.querySelectorAll(".miniatura").forEach((el, idx) => {
+        if (idx === indiceActual) {
+          el.style.boxShadow = "";
+        }
+      });
       clearButtonColor(boton, indiceActual);
       const progreso = (audio.currentTime / audio.duration) * 100 || 0;
       overlay.style.background = `linear-gradient(to right, #9147ff88 ${progreso}%, transparent ${progreso}%)`;
