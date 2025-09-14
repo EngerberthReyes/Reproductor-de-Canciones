@@ -169,7 +169,7 @@ button {
   height: 0px;
   border-top: 0.4rem solid transparent;
   border-bottom: 0.4rem solid transparent;
-  border-right: 0.5rem solid #9147ff;
+  border-right: 0.4rem solid #9147ff;
   transform-origin: left center;
   transition: transform 100ms ease;
 }
@@ -208,5 +208,5 @@ button {
 }
 
 .tarjeta-envoltura:hover .overlay {
-  transform: translate3d(6px, -5px, 0px);
+  transform: translate3d(6px, -6px, 0px);
 }

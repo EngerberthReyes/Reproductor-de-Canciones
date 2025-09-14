@@ -304,7 +304,7 @@ const activarAudio = (audio, boton, duracionElem, tarjeta, indice, overlay) => {
   esquinasInf[indice].style.transform = "translateX(0.4rem) scale(1)";
   document.querySelectorAll(".overlay").forEach((el, idx) => {
     if (idx === indice) {
-      el.style.transform = "translate3d(6px, -5px, 0px)";
+      el.style.transform = "translate3d(6px, -6px, 0px)";
     }
   });
   h1Overlay.textContent = `▶️ ${cancionesBlurryface[indice].nombre}`;
