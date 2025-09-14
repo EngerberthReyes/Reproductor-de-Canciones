@@ -10,6 +10,7 @@ const app = express();
 const puerto = 5500;
 
 app.use(cors());
+app.use(express.json());
 app.use("/canciones", express.static(path.join(process.cwd(), "Canciones")));
 app.use("/imagenes", express.static(path.join(process.cwd(), "imagenes")));
 app.use(express.static(path.join(__dirname, "public")));
