@@ -1,75 +1,139 @@
-const cancionesBlurryface = [
+const obtenerCancionesDelServidor = async () => {
+  try {
+    const response = await fetch("http://localhost:5100/archivos", {
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+    });
+    if (!response.ok) throw new Error("Error en la solicitud HTTP");
+    const data = await response.json(); // Procesar array
+    return data.map((archivo) => {
+      const nombreLimpio = archivo?.nombre
+        .replace(/\.[^/.]+$/, "")
+        .replace(/^\d+\s*-\s*/, "");
+      const partes = nombreLimpio.split(" - ");
+      const artista = partes.length > 1 ? partes[0].trim() : "Desconocido";
+      const titulo = partes.length > 1 ? partes[1].trim() : partes[0].trim();
+      return {
+        numero: archivo?.numero,
+        artista,
+        nombre: titulo,
+        ruta: archivo?.ruta,
+        url: "#",
+        imagen: archivo?.imagen || "/Blurryface.png",
+      };
+    });
+  } catch (error) {
+    console.error("Error:", error);
+    return [];
+  }
+};
+
+const cancionesBlurryfaceEstatico = [
   {
-    nombre: "Heavydirtysoul",
-    url: "https://open.spotify.com/intl-es/track/7i9763l5SSfOnqZ35VOcfy?si=766aa0a2fd7e4c90",
-    imagen: "/Blurryface.png",
-  },
-  {
-    nombre: "Stressed Out",
-    url: "https://open.spotify.com/intl-es/track/3CRDbSIZ4r5MsZ0YwxuEkn?si=83fbc6f832154640",
-    imagen: "/Blurryface.png",
-  },
-  {
-    nombre: "Ride",
-    url: "https://open.spotify.com/intl-es/track/2Z8WuEywRWYTKe1NybPQEW?si=e8df53eccd6f4e3d",
-    imagen: "/Blurryface.png",
-  },
-  {
-    nombre: "Fairly Local",
-    url: "https://open.spotify.com/intl-es/track/1s9xuJxhYM0LdVqksjegcg?si=3ba8efb652e049eb",
-    imagen: "/Blurryface.png",
-  },
-  {
-    nombre: "Tear in My Heart",
-    url: "https://open.spotify.com/intl-es/track/3bnVBN67NBEzedqQuWrpP4?si=282796fa2dce4a75",
-    imagen: "/Blurryface.png",
-  },
-  {
-    nombre: "Lane Boy",
-    url: "https://open.spotify.com/intl-es/track/2P61EK6DMGyVyssLWS4fKy?si=12a9a46e03544192",
-    imagen: "/Blurryface.png",
-  },
-  {
-    nombre: "The Judge",
-    url: "https://open.spotify.com/intl-es/track/1lguQJjlNrIOoOylYVZN3M?si=846f266e005b475a",
-    imagen: "/Blurryface.png",
-  },
-  {
+    numero: 8,
     nombre: "Doubt",
-    url: "https://open.spotify.com/intl-es/track/57yL3161hUMuw06zzzUCHi?si=b7e6d498ff104a06",
-    imagen: "/Blurryface.png",
+    artista: "Twenty One Pilots",
+    ruta: "/canciones/twenty one pilots - Doubt.mp3",
+    imagen: "/imagenes/twenty one pilots - Doubt.png",
   },
   {
-    nombre: "Polarize",
-    url: "https://open.spotify.com/intl-es/track/6GmkJJMe9U1tEcrJ3Hq3A1?si=6f287487d9024c15",
-    imagen: "/Blurryface.png",
+    numero: 4,
+    nombre: "Fairly Local",
+    artista: "Twenty One Pilots",
+    ruta: "/canciones/twenty one pilots - Fairly Local.mp3",
+    imagen: "/imagenes/twenty one pilots - Fairly Local.png",
   },
   {
-    nombre: "We Don't Believe What's on TV",
-    url: "https://open.spotify.com/intl-es/track/22OqansuvEMQu9W0EfiGTI?si=43353b8b99804c18",
-    imagen: "/Blurryface.png",
-  },
-  {
-    nombre: "Message Man",
-    url: "https://open.spotify.com/intl-es/track/4Oyl6oYSNeeZZP0OAxPVaU?si=d4eace1e1f9f4233",
-    imagen: "/Blurryface.png",
-  },
-  {
-    nombre: "Hometown",
-    url: "https://open.spotify.com/intl-es/track/40sRwFjfrRnaTdYPJIg4CP?si=0d2476843f7a43d1",
-    imagen: "/Blurryface.png",
-  },
-  {
-    nombre: "Not Today",
-    url: "https://open.spotify.com/intl-es/track/7qxjGHW485TL8ciwkHD5MK?si=0e6ee6713421466a",
-    imagen: "/Blurryface.png",
-  },
-  {
+    numero: 14,
     nombre: "Goner",
-    url: "https://open.spotify.com/intl-es/track/5P3yUXUC9rZPJPNmYGKEAz?si=302f5e3b15c4489f",
-    imagen: "/Blurryface.png",
+    artista: "Twenty One Pilots",
+    ruta: "/canciones/twenty one pilots - Goner.mp3",
+    imagen: "/imagenes/twenty one pilots - Goner.png",
+  },
+  {
+    numero: 1,
+    nombre: "Heavydirtysoul",
+    artista: "Twenty One Pilots",
+    ruta: "/canciones/twenty one pilots - Heavydirtysoul.mp3",
+    imagen: "/imagenes/twenty one pilots - Heavydirtysoul.png",
+  },
+  {
+    numero: 12,
+    nombre: "Hometown",
+    artista: "Twenty One Pilots",
+    ruta: "/canciones/twenty one pilots - Hometown.mp3",
+    imagen: "/imagenes/twenty one pilots - Hometown.png",
+  },
+  {
+    numero: 6,
+    nombre: "Lane Boy",
+    artista: "Twenty One Pilots",
+    ruta: "/canciones/twenty one pilots - Lane Boy.mp3",
+    imagen: "/imagenes/twenty one pilots - Lane Boy.png",
+  },
+  {
+    numero: 11,
+    nombre: "Message Man",
+    artista: "Twenty One Pilots",
+    ruta: "/canciones/twenty one pilots - Message Man.mp3",
+    imagen: "/imagenes/twenty one pilots - Message Man.png",
+  },
+  {
+    numero: 13,
+    nombre: "Not Today",
+    artista: "Twenty One Pilots",
+    ruta: "/canciones/twenty one pilots - Not Today.mp3",
+    imagen: "/imagenes/twenty one pilots - Not Today.png",
+  },
+  {
+    numero: 9,
+    nombre: "Polarize",
+    artista: "Twenty One Pilots",
+    ruta: "/canciones/twenty one pilots - Polarize.mp3",
+    imagen: "/imagenes/twenty one pilots - Polarize.png",
+  },
+  {
+    numero: 3,
+    nombre: "Ride",
+    artista: "Twenty One Pilots",
+    ruta: "/canciones/twenty one pilots - Ride.mp3",
+    imagen: "/imagenes/twenty one pilots - Ride.png",
+  },
+  {
+    numero: 2,
+    nombre: "Stressed Out",
+    artista: "Twenty One Pilots",
+    ruta: "/canciones/twenty one pilots - Stressed Out.mp3",
+    imagen: "/imagenes/twenty one pilots - Stressed Out.png",
+  },
+  {
+    numero: 5,
+    nombre: "Tear in My Heart",
+    artista: "Twenty One Pilots",
+    ruta: "/canciones/twenty one pilots - Tear in My Heart.mp3",
+    imagen: "/imagenes/twenty one pilots - Tear in My Heart.png",
+  },
+  {
+    numero: 7,
+    nombre: "The Judge",
+    artista: "Twenty One Pilots",
+    ruta: "/canciones/twenty one pilots - The Judge.mp3",
+    imagen: "/imagenes/twenty one pilots - The Judge.png",
+  },
+  {
+    numero: 10,
+    nombre: "We Don't Believe What's on TV",
+    artista: "Twenty One Pilots",
+    ruta: "/canciones/twenty one pilots - We Don't Believe What's on TV.mp3",
+    imagen: "/imagenes/twenty one pilots - We Don't Believe What's on TV.png",
   },
 ];
+
+const cancionesBlurryface = (await obtenerCancionesDelServidor())
+  ? await obtenerCancionesDelServidor()
+  : cancionesBlurryfaceEstatico;
+
+cancionesBlurryface.sort((a, b) => a?.numero - b?.numero);
 
 const clasesLaterales = [
   "lateral-izquierdo",
@@ -284,7 +348,7 @@ const crearTarjeta = (cancion, indice) => {
 
   const audio = document.createElement("audio");
   audio.id = id + "_audio";
-  audio.src = `twenty one pilots - ${cancion.nombre}.mp3`;
+  audio.src = cancion?.ruta;
   audio.addEventListener("loadedmetadata", () => {
     duracion.textContent = `00:00 / ${formatearTiempo(audio.duration)}`;
   });
