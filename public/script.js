@@ -516,7 +516,6 @@ for (const album in cancionesPorAlbum) {
         resetearEstado(indiceActual);
       }
     });
-
     audio.addEventListener("ended", () => {
       const h1 = overlay.querySelector("h1");
       h1.textContent = `▶️ ${boton.dataset.name || "—"}`;
@@ -534,35 +533,86 @@ for (const album in cancionesPorAlbum) {
       // Calcular siguiente índice en el álbum con bucle
       const siguienteIdxEnAlbum = (idxEnAlbum + 1) % cancionesDelAlbum.length;
 
-      // Obtener la canción siguiente en ese álbum
-      const siguienteCancion = cancionesDelAlbum[siguienteIdxEnAlbum];
+      if (siguienteIdxEnAlbum !== 0) {
+        // Obtener la canción siguiente en ese álbum
+        const siguienteCancion = cancionesDelAlbum[siguienteIdxEnAlbum];
 
-      // Obtener índice global de la siguiente canción para reproducir
-      const siguienteIndiceGlobal = indexMap.get(siguienteCancion.ruta);
+        // Obtener índice global de la siguiente canción para reproducir
+        const siguienteIndiceGlobal = indexMap.get(siguienteCancion.ruta);
 
-      if (typeof siguienteIndiceGlobal === "number") {
-        const siguienteBoton = document.querySelector(
-          `button[data-index="${siguienteIndiceGlobal}"]`
-        );
-        const siguienteAudio =
-          siguienteBoton?.parentElement.querySelector("audio");
-
-        if (siguienteBoton && siguienteAudio) {
-          resetearEstado(siguienteIndiceGlobal);
-          const duracionSig =
-            siguienteBoton.parentElement.querySelector(".duracion");
-          const tarjetaSig =
-            siguienteBoton.parentElement.querySelector(".tarjeta");
-          const overlaySig =
-            siguienteBoton.parentElement.querySelector(".overlay");
-          activarAudio(
-            siguienteAudio,
-            siguienteBoton,
-            duracionSig,
-            tarjetaSig,
-            siguienteIndiceGlobal,
-            overlaySig
+        if (typeof siguienteIndiceGlobal === "number") {
+          const siguienteBoton = document.querySelector(
+            `button[data-index="${siguienteIndiceGlobal}"]`
           );
+          const siguienteAudio =
+            siguienteBoton?.parentElement.querySelector("audio");
+
+          if (siguienteBoton && siguienteAudio) {
+            resetearEstado(siguienteIndiceGlobal);
+            const duracionSig =
+              siguienteBoton.parentElement.querySelector(".duracion");
+            const tarjetaSig =
+              siguienteBoton.parentElement.querySelector(".tarjeta");
+            const overlaySig =
+              siguienteBoton.parentElement.querySelector(".overlay");
+            activarAudio(
+              siguienteAudio,
+              siguienteBoton,
+              duracionSig,
+              tarjetaSig,
+              siguienteIndiceGlobal,
+              overlaySig
+            );
+          }
+        }
+      } else {
+        // Terminó el álbum, pasar al siguiente álbum
+
+        // Obtener listado ordenado de álbumes
+        const albums = Object.keys(cancionesPorAlbum).sort();
+
+        // Encontrar índice del álbum actual
+        const idxAlbumActual = albums.indexOf(album);
+
+        // Calcular índice del siguiente álbum con bucle
+        const idxSiguienteAlbum = (idxAlbumActual + 1) % albums.length;
+
+        // Obtener canciones del siguiente álbum
+        const cancionesSiguienteAlbum =
+          cancionesPorAlbum[albums[idxSiguienteAlbum]];
+
+        // Obtener la primera canción del siguiente álbum
+        const siguienteCancionAlbum = cancionesSiguienteAlbum[0];
+
+        // Obtener índice global de esa canción
+        const siguienteIndiceGlobalAlbum = indexMap.get(
+          siguienteCancionAlbum.ruta
+        );
+
+        if (typeof siguienteIndiceGlobalAlbum === "number") {
+          const siguienteBotonAlbum = document.querySelector(
+            `button[data-index="${siguienteIndiceGlobalAlbum}"]`
+          );
+          const siguienteAudioAlbum =
+            siguienteBotonAlbum?.parentElement.querySelector("audio");
+
+          if (siguienteBotonAlbum && siguienteAudioAlbum) {
+            resetearEstado(siguienteIndiceGlobalAlbum);
+            const duracionSig =
+              siguienteBotonAlbum.parentElement.querySelector(".duracion");
+            const tarjetaSig =
+              siguienteBotonAlbum.parentElement.querySelector(".tarjeta");
+            const overlaySig =
+              siguienteBotonAlbum.parentElement.querySelector(".overlay");
+            activarAudio(
+              siguienteAudioAlbum,
+              siguienteBotonAlbum,
+              duracionSig,
+              tarjetaSig,
+              siguienteIndiceGlobalAlbum,
+              overlaySig
+            );
+          }
         }
       }
     });
