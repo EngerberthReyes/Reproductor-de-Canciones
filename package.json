@@ -5,7 +5,7 @@
   "main": "lectura.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "node lectura.js"
+    "dev": "nodemon --exec node lectura.js"
   },
   "repository": {
     "type": "git",
@@ -22,6 +22,7 @@
   "dependencies": {
     "cors": "^2.8.5",
     "express": "^5.1.0",
-    "music-metadata": "^11.8.3"
+    "music-metadata": "^11.8.3",
+    "nodemon": "^3.1.10"
   }
 }
