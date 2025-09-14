@@ -206,10 +206,8 @@ const applyCoverColor = (src, boton, indice) => {
     const [r, g, b] = rgb;
     const mini = boton.parentElement.querySelector(".miniatura");
     boton.style.background = `linear-gradient(-90deg, rgba(${r}, ${g}, ${b}, 1), rgba(0, 0, 0, 1))`;
-    if (mini)
-      mini.style.boxShadow = `20px 0px 14px 0px rgba(${r}, ${g}, ${b}, 1) inset`;
-    boton.style.color = "#fff";
-    boton.style.boxShadow = `0 0 20px rgba(${r}, ${g}, ${b}, 0.7)`;
+    if (mini) boton.style.color = "#fff";
+    boton.style.boxShadow = `rgba(${r}, ${g}, ${b}, 0.7) 60px 0px 20px`;
   });
 };
 

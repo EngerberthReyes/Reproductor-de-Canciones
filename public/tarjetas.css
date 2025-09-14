@@ -29,6 +29,7 @@ button {
   cursor: pointer;
   position: relative;
   overflow: hidden;
+  z-index: 2;
   background: #000000;
   transition: transform 100ms ease;
 }
@@ -41,7 +42,7 @@ h2 {
   word-break: break-word;
   text-align: left;
   user-select: none;
-  width: 61%;
+  width: 56%;
   padding: 0 0.6rem;
   pointer-events: none;
   color: #eeeeee;
