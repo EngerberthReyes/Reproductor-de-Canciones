@@ -1,6 +1,6 @@
 const obtenerCancionesDelServidor = async () => {
   try {
-    const response = await fetch("http://localhost:5100/archivos", {
+    const response = await fetch("http://localhost:5500/archivos", {
       method: "GET",
       headers: { "Content-Type": "application/json" },
     });
