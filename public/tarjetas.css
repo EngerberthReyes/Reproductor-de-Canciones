@@ -188,7 +188,7 @@ button {
   height: 0px;
   border-left: 0.4rem solid transparent;
   border-right: 0.4rem solid transparent;
-  border-top: 0.5rem solid #9147ff;
+  border-top: 0.4rem solid #9147ff;
   transform-origin: center bottom;
   transition: transform 100ms ease;
 }
