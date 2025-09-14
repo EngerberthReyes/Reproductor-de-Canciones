@@ -41,6 +41,7 @@ button {
   text-align: left;
   user-select: none;
   width: 61%;
+  padding: 0 0.6rem;
   pointer-events: none;
   color: #eeeeee;
   transition: transform 100ms ease;

@@ -40,6 +40,7 @@ button {
   word-break: break-word;
   text-align: left;
   user-select: none;
+  padding: 0 0.6rem;
   pointer-events: none;
   color: #eeeeee;
   transition: transform 100ms ease;
