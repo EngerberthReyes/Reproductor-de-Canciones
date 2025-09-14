@@ -7,6 +7,8 @@ import { parseFile } from "music-metadata";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 
+const puerto = 5500;
+
 app.use(cors());
 app.use("/canciones", express.static(path.join(process.cwd(), "Canciones")));
 app.use("/imagenes", express.static(path.join(process.cwd(), "imagenes")));
@@ -72,6 +74,6 @@ app.get("/archivos", async (req, res) => {
   }
 });
 
-app.listen(5500, () => {
-  console.log("Servidor escuchando en http://localhost:5500");
+app.listen(puerto, () => {
+  console.log(`Servidor activo en http://localhost:${puerto}`);
 });
