@@ -1,3 +1,8 @@
+::selection {
+  background-color: #eeeeee;
+  color: #000000;
+}
+
 html {
   --s: 60px; /* control the size*/
   --c1: #1c2130;
@@ -30,7 +35,17 @@ button {
   position: relative;
   overflow: hidden;
   z-index: 2;
-  background: #000000;
+  --s: 260px;
+  --c1: #e3ad40;
+  --c2: #000000;
+
+  --_l: #0000 43.75%, var(--c1) 0 56.25%, #0000 0;
+  background: conic-gradient(#0000 75%, var(--c1) 0) calc(var(--s) / -8)
+      calc(var(--s) / -8) / calc(var(--s) / 2) calc(var(--s) / 2),
+    repeating-conic-gradient(var(--c2) 0 25%, #0000 0 50%) calc(var(--s) / -4)
+      calc(var(--s) / -4) / var(--s) var(--s),
+    linear-gradient(-45deg, var(--_l)) 0 0 / var(--s) var(--s),
+    linear-gradient(45deg, var(--_l)) 0 0 / var(--s) var(--s) var(--c2);
   transition: transform 100ms ease;
 }
 
@@ -41,18 +56,17 @@ h2 {
   font-weight: bold;
   word-break: break-word;
   text-align: left;
-  width: 70%;
-  user-select: none;
-  padding: 0 0.6rem;
   pointer-events: none;
+  background: #000000b3;
+  display: inline-block;
   color: #eeeeee;
+  padding: 2px 6px;
+  border-radius: 4px;
   transition: transform 100ms ease;
 }
 
-.tiempo,
-.duracion {
-  user-select: none;
-  transition: transform 100ms ease;
+.seccionTitulo {
+  width: 87%;
 }
 
 .seccion {

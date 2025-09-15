@@ -205,9 +205,9 @@ const applyCoverColor = (src, boton, indice) => {
   getAverageColor(img, (rgb) => {
     const [r, g, b] = rgb;
     const mini = boton.parentElement.querySelector(".miniatura");
-    boton.style.background = `linear-gradient(-90deg, rgba(${r}, ${g}, ${b}, 1), rgba(0, 0, 0, 1))`;
+    // boton.style.background = `linear-gradient(-90deg, rgba(${r}, ${g}, ${b}, 1), rgba(0, 0, 0, 1))`;
     if (mini) boton.style.color = "#fff";
-    boton.style.boxShadow = `rgba(${r}, ${g}, ${b}, 0.7) 60px 0px 20px`;
+    // boton.style.boxShadow = `rgba(${r}, ${g}, ${b}, 0.7) 60px 0px 20px`;
   });
 };
 
@@ -440,8 +440,10 @@ const crearTarjeta = (cancion, indiceGlobal) => {
   const h1Overlay = document.createElement("h1");
   h1Overlay.classList.add("titulo");
   h1Overlay.textContent = cancion?.nombre;
-
-  overlay.append(h1Overlay, tiempo, duracion);
+  const seccionTitulo = document.createElement("section");
+  seccionTitulo.classList.add("seccionTitulo");
+  seccionTitulo.appendChild(h1Overlay);
+  overlay.append(seccionTitulo, tiempo, duracion);
   tarjetaEnvoltura.style.position = "relative";
   overlay.addEventListener("click", () => boton.click());
 
