@@ -336,7 +336,21 @@ const crearTarjeta = (cancion, indiceGlobal) => {
       const colorThief = new ColorThief(); // color principal
       const color = colorThief.getColor(imagen); // color principal
       const [r, g, b] = color;
+      const esquinaElementos = tarjetaEnvoltura.querySelectorAll(
+        ".lateral-izquierdo, .lateral-inferior, .esquina-superior, .esquina-inferior"
+      );
 
+      esquinaElementos.forEach((el) => {
+        if (el.classList.contains("lateral-izquierdo")) {
+          el.style.background = `rgb(${r},${g},${b})`;
+        } else if (el.classList.contains("lateral-inferior")) {
+          el.style.background = `rgb(${r},${g},${b})`;
+        } else if (el.classList.contains("esquina-superior")) {
+          el.style.borderRight = `0.4rem solid rgb(${r},${g},${b})`;
+        } else if (el.classList.contains("esquina-inferior")) {
+          el.style.borderTop = `0.4rem solid rgb(${r},${g},${b})`;
+        }
+      });
       // Fondo más fuerte y extendido hacia la derecha
       tarjetaEnvoltura.style.background = `
       linear-gradient(to right,
