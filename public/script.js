@@ -171,46 +171,6 @@ const formatearTiempo = (segundos) => {
   return `${m}:${s}`;
 };
 
-const getAverageColor = (img, callback) => {
-  const canvas = document.createElement("canvas");
-  const ctx = canvas.getContext("2d");
-  img.crossOrigin = "Anonymous";
-  img.onload = () => {
-    canvas.width = img.width;
-    canvas.height = img.height;
-    ctx.drawImage(img, 0, 0, img.width, img.height);
-    const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-    let r = 0,
-      g = 0,
-      b = 0,
-      count = 0;
-    for (let i = 0; i < data.length; i += 4) {
-      r += data[i];
-      g += data[i + 1];
-      b += data[i + 2];
-      count++;
-    }
-    callback([
-      Math.floor(r / count),
-      Math.floor(g / count),
-      Math.floor(b / count),
-    ]);
-  };
-  img.onerror = () => callback([145, 71, 255]);
-};
-
-const applyCoverColor = (src, boton, indice) => {
-  const img = new Image();
-  img.src = src;
-  getAverageColor(img, (rgb) => {
-    const [r, g, b] = rgb;
-    const mini = boton.parentElement.querySelector(".miniatura");
-    // boton.style.background = `linear-gradient(-90deg, rgba(${r}, ${g}, ${b}, 1), rgba(0, 0, 0, 1))`;
-    if (mini) boton.style.color = "#fff";
-    // boton.style.boxShadow = `rgba(${r}, ${g}, ${b}, 0.7) 60px 0px 20px`;
-  });
-};
-
 const clearButtonColor = (boton) => {
   boton.style.background = "";
   boton.style.color = "";
@@ -342,14 +302,6 @@ const activarAudio = (
     boton.dataset.name || cancionesBlurryface[indiceGlobal].nombre || ""
   }`;
 
-  applyCoverColor(
-    cancionesBlurryface[indiceGlobal].imagen ||
-      cancion.imagen ||
-      "/Blurryface.png",
-    boton,
-    indiceGlobal
-  );
-
   audio.play();
   indiceActual = indiceGlobal;
 };
@@ -371,15 +323,43 @@ const crearTarjeta = (cancion, indiceGlobal) => {
 
   const miniatura = document.createElement("section");
   miniatura.classList.add("miniatura");
-  miniatura.style.backgroundImage = `url("${
-    cancion.imagen || "/Blurryface.png"
-  }")`;
+
   miniatura.dataset.index = indiceGlobal;
 
   const imagen = document.createElement("img");
   imagen.src = cancion.imagen || "/Blurryface.png";
   imagen.alt = "clip thumbnail";
+  imagen.crossOrigin = "Anonymous"; // necesario para ColorThief
   miniatura.appendChild(imagen);
+  imagen.onload = () => {
+    try {
+      const colorThief = new ColorThief(); // color principal
+      const color = colorThief.getColor(imagen); // color principal
+      const [r, g, b] = color;
+
+      // Fondo más fuerte y extendido hacia la derecha
+      tarjetaEnvoltura.style.background = `
+      linear-gradient(to right,
+        rgba(${r},${g},${b},1) 0%,
+        rgba(${r},${g},${b},0.95) 50%,
+        rgba(${r},${g},${b},0.9) 80%,
+        rgba(0,0,0,1) 100%)
+    `;
+
+      imagen.style.webkitMaskImage = `linear-gradient(to right, rgba(${r}, ${g}, ${b}, 0), rgba(${r}, ${g}, ${b}, 1))`;
+      imagen.style.webkitMaskRepeat = "no-repeat";
+      imagen.style.webkitMaskSize = "100% 100%";
+
+      imagen.style.maskImage = `linear-gradient(to right, rgba(${r}, ${g}, ${b}, 0), rgba(${r}, ${g}, ${b}, 1))`;
+      imagen.style.maskRepeat = "no-repeat";
+      imagen.style.maskSize = "100% 100%";
+    } catch (e) {
+      console.warn("No se pudo extraer color:", e);
+      tarjetaEnvoltura.style.background = "#222";
+    }
+  };
+
+  // --- DIFUMINADO IZQUIERDO CON COLOR THIEF ---
 
   const enlace = document.createElement("a");
   enlace.href = cancion.url || "#";

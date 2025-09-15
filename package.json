@@ -20,6 +20,7 @@
   },
   "homepage": "https://github.com/EngerberthReyes/Tarjetas-Estilo-Twitch-Con-El-Album-de-BlurryFace#readme",
   "dependencies": {
+    "colorthief": "^2.6.0",
     "cors": "^2.8.5",
     "express": "^5.1.0",
     "music-metadata": "^11.8.3",
