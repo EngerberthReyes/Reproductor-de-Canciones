@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Music Player con ColorThief</title>
+    <style>
+      body {
+        background: #111;
+        color: #ffd700;
+        font-family: sans-serif;
+        margin: 0;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 30px;
+      }
+
+      .player {
+        position: relative;
+        width: 800px;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.7);
+      }
+
+      /* Fondo dinámico generado por JS */
+      .background {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+      }
+
+      /* Contenido */
+      .content {
+        position: relative;
+        display: flex;
+        flex-direction: row;
+        z-index: 1;
+        background: rgba(0, 0, 0, 0.3);
+      }
+
+      .cover {
+        flex: 0 0 300px; /* ancho fijo */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 0;
+        -webkit-mask-image: linear-gradient(
+          to right,
+          rgba(0, 0, 0, 0),
+          rgba(0, 0, 0, 1)
+        );
+        -webkit-mask-repeat: no-repeat;
+        -webkit-mask-size: 100% 100%;
+        mask-image: linear-gradient(
+          to right,
+          rgba(0, 0, 0, 0),
+          rgba(0, 0, 0, 1)
+        );
+        mask-repeat: no-repeat;
+        mask-size: 100% 100%;
+      }
+
+      .info {
+        flex: 1;
+        padding: 30px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .info h1 {
+        margin: 0;
+        font-size: 2em;
+      }
+
+      .info h3 {
+        margin: 0;
+        font-size: 1.2em;
+        opacity: 0.8;
+      }
+
+      .controls {
+        margin: 20px 0;
+      }
+
+      .controls button {
+        background: none;
+        border: none;
+        color: #ffd700;
+        font-size: 24px;
+        margin-right: 10px;
+        cursor: pointer;
+      }
+
+      .progress {
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .progress input[type="range"] {
+        flex: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Player -->
+    <div class="player">
+      <div class="background" id="bg"></div>
+      <div class="content">
+        <div class="info">
+          <h3 id="album">Álbum</h3>
+          <h1 id="title">Canción</h1>
+          <p id="artist">Artista</p>
+
+          <div class="controls">
+            <button onclick="prevSong()">⏮</button>
+            <button onclick="togglePlay()">⏯</button>
+            <button onclick="nextSong()">⏭</button>
+          </div>
+
+          <div class="progress">
+            <span id="current-time">00:00</span>
+            <input type="range" min="0" max="100" value="0" />
+            <span id="duration">00:00</span>
+          </div>
+        </div>
+        <div class="cover">
+          <img id="cover-img" crossorigin="anonymous" src="" alt="cover" />
+        </div>
+      </div>
+    </div>
+
+    <!-- ColorThief -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/color-thief/2.3.2/color-thief.umd.js"></script>
+    <script>
+      const songs = [
+        {
+          title: "Lavish",
+          artist: "Twenty One Pilots",
+          album: "Lotus",
+          cover: "./Clancy.png",
+          duration: "02:38",
+        },
+        {
+          title: "Stressed Out",
+          artist: "Twenty One Pilots",
+          album: "Blurryface",
+          cover: "/Algo Tiene Que Cambiar.png",
+          duration: "03:22",
+        },
+        {
+          title: "Heathens",
+          artist: "Twenty One Pilots",
+          album: "Suicide Squad OST",
+          cover: "/Blurryface.png",
+          duration: "03:15",
+        },
+      ];
+
+      let current = 0;
+      const colorThief = new ColorThief();
+
+      function loadSong(i) {
+        const song = songs[i];
+        const cover = document.getElementById("cover-img");
+        const bg = document.getElementById("bg");
+
+        document.getElementById("title").innerText = song.title;
+        document.getElementById("artist").innerText = song.artist;
+        document.getElementById("album").innerText = song.album;
+        document.getElementById("duration").innerText = song.duration;
+
+        // Cambiar la carátula
+        cover.crossOrigin = "Anonymous";
+        cover.src = song.cover;
+
+        cover.onload = () => {
+          try {
+            const color = colorThief.getColor(cover); // color principal
+            const [r, g, b] = color;
+
+            // Fondo más fuerte y extendido hacia la derecha
+            bg.style.background = `
+  linear-gradient(to right,
+    rgba(${r},${g},${b},1) 0%,
+    rgba(${r},${g},${b},0.95) 50%,
+    rgba(${r},${g},${b},0.9) 80%,
+    rgba(0,0,0,1) 100%)
+`;
+          } catch (e) {
+            console.warn("No se pudo extraer color:", e);
+            bg.style.background = "#222";
+          }
+        };
+      }
+
+      function nextSong() {
+        current = (current + 1) % songs.length;
+        loadSong(current);
+      }
+
+      function prevSong() {
+        current = (current - 1 + songs.length) % songs.length;
+        loadSong(current);
+      }
+
+      function togglePlay() {
+        alert("Aquí iría la lógica de reproducir/pausar 🎶");
+      }
+
+      loadSong(current);
+    </script>
+  </body>
+</html>
