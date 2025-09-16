@@ -2,32 +2,34 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <title>Tarjeta con ColorThief</title>
+    <title>Reproductor de Música con ColorThief</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="./Clancy.png" type="image/png" />
   </head>
   <body>
-    <section class="player">
-      <section class="background" id="bg"></section>
-      <section class="content">
-        <section class="info">
+    <section class="reproductor">
+      <section class="fondo" id="bg"></section>
+      <section class="contenido">
+        <section class="informacion">
           <h3 id="album">Álbum</h3>
           <h1 id="title">Canción</h1>
           <p id="artist">Artista</p>
           <audio id="audioPlayer"></audio>
-          <section class="controls">
+          <section class="controles">
             <button class="btn-control prev">⏮</button>
             <button class="btn-control play">⏯</button>
             <button class="btn-control next">⏭</button>
           </section>
-
-          <section class="progress">
-            <span id="current-time">00:00</span>
-            <input class="progreso" type="range" min="0" max="100" value="0" />
-            <span id="duration">00:00</span>
+          <section class="progreso">
+            <span id="tiempo-actual">00:00</span>
+            <section class="barra-progreso" id="barra-progreso">
+              <section id="progreso"></section>
+            </section>
+            <span id="duracion">00:00</span>
           </section>
         </section>
-        <section class="cover">
-          <img id="cover-img" crossorigin="anonymous" src="" alt="cover" />
+        <section class="portada">
+          <img id="cover-img" crossorigin="anonymous" src="" alt="Portada" />
         </section>
       </section>
     </section>

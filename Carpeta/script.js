@@ -56,13 +56,15 @@ class ControladorAudio {
     this.audio = elementoAudio;
     this.canciones = songs;
     this.indiceActual = 0;
+    this.isDragging = false;
     this.elementosDOM = {
       titulo: document.getElementById("title"),
       artista: document.getElementById("artist"),
       album: document.getElementById("album"),
-      duracion: document.getElementById("duration"),
-      barraProgreso: document.querySelector(".progreso"),
-      tiempoActual: document.getElementById("current-time"),
+      duracion: document.getElementById("duracion"),
+      tiempoActual: document.getElementById("tiempo-actual"),
+      barraProgreso: document.getElementById("barra-progreso"),
+      progreso: document.getElementById("progreso"),
     };
     this.actualizarDetallesCancion();
     this.escucharEventosAudio();
@@ -74,8 +76,8 @@ class ControladorAudio {
     this.elementosDOM.artista.innerText = cancion.artista;
     this.elementosDOM.album.innerText = cancion.album;
     this.elementosDOM.duracion.innerText = "00:00";
-    this.elementosDOM.barraProgreso.value = 0;
     this.elementosDOM.tiempoActual.innerText = "00:00";
+    this.elementosDOM.progreso.style.width = "0%";
     this.audio.src = cancion.ruta;
     cargarPortada(this.indiceActual);
   }
@@ -111,7 +113,9 @@ class ControladorAudio {
 
   escucharEventosAudio() {
     this.audio.addEventListener("timeupdate", () => {
-      this.actualizarProgreso();
+      if (!this.isDragging) {
+        this.actualizarProgreso();
+      }
     });
 
     this.audio.addEventListener("loadedmetadata", () => {
@@ -120,8 +124,36 @@ class ControladorAudio {
       );
     });
 
-    this.elementosDOM.barraProgreso.addEventListener("input", () => {
-      this.moverProgreso();
+    const barra = this.elementosDOM.barraProgreso;
+
+    barra.addEventListener("mousedown", (e) => {
+      this.isDragging = true;
+      this.actualizarTiempo(e, barra);
+    });
+
+    barra.addEventListener("touchstart", (e) => {
+      this.isDragging = true;
+      this.actualizarTiempo(e.touches[0], barra);
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (this.isDragging) {
+        this.actualizarTiempo(e, barra);
+      }
+    });
+
+    window.addEventListener("touchmove", (e) => {
+      if (this.isDragging) {
+        this.actualizarTiempo(e.touches[0], barra);
+      }
+    });
+
+    window.addEventListener("mouseup", () => {
+      this.isDragging = false;
+    });
+
+    window.addEventListener("touchend", () => {
+      this.isDragging = false;
     });
 
     this.audio.addEventListener("ended", () => {
@@ -130,17 +162,27 @@ class ControladorAudio {
   }
 
   actualizarProgreso() {
-    const progreso = (this.audio.currentTime / this.audio.duration) * 100;
-    this.elementosDOM.barraProgreso.value = progreso;
+    const progresoPorc = (this.audio.currentTime / this.audio.duration) * 100;
+    this.elementosDOM.progreso.style.width = `${progresoPorc}%`;
     this.elementosDOM.tiempoActual.innerText = this.formatoTiempo(
       this.audio.currentTime
     );
   }
 
-  moverProgreso() {
-    const nuevoTiempo =
-      (this.elementosDOM.barraProgreso.value * this.audio.duration) / 100;
-    this.audio.currentTime = nuevoTiempo;
+  actualizarTiempo(event, barra) {
+    const rect = barra.getBoundingClientRect();
+    let offsetX = event.clientX - rect.left;
+
+    offsetX = Math.max(0, Math.min(offsetX, rect.width));
+
+    const porcentaje = offsetX / rect.width;
+
+    this.elementosDOM.progreso.style.width = `${porcentaje * 100}%`;
+
+    this.audio.currentTime = porcentaje * this.audio.duration;
+    this.elementosDOM.tiempoActual.innerText = this.formatoTiempo(
+      this.audio.currentTime
+    );
   }
 
   formatoTiempo(tiempo) {

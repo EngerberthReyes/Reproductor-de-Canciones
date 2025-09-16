@@ -1,5 +1,25 @@
+html,
 body {
-  background-color: #171717;
+  --s: 200px;
+  --c1: #1d1d1d;
+  --c2: #4e4f51;
+  --c3: #3c3c3c;
+  background: repeating-conic-gradient(
+        from 30deg,
+        #0000 0 120deg,
+        var(--c3) 0 50%
+      )
+      calc(var(--s) / 2) calc(var(--s) * tan(30deg) / 2),
+    repeating-conic-gradient(
+      from 30deg,
+      var(--c1) 0 60deg,
+      var(--c2) 0 120deg,
+      var(--c3) 0 50%
+    );
+  background-size: var(--s) calc(var(--s) * tan(30deg));
+}
+
+body {
   color: #ffd700;
   font-family: sans-serif;
   margin: 0;
@@ -12,7 +32,7 @@ body {
   justify-content: center;
 }
 
-.player {
+.reproductor {
   position: relative;
   width: 800px;
   border-radius: 20px;
@@ -20,15 +40,30 @@ body {
   box-shadow: 0 0 20px rgba(0, 0, 0, 0.7);
 }
 
-/* Fondo dinámico generado por JS */
-.background {
+.contenedor-progreso {
+  width: 100%;
+  height: 20px;
+  background-color: #f0f0f0;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.barra-progreso {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #4a90e2 0%, #50e3c2 100%);
+  transition: width 0.4s ease-in-out;
+  border-radius: 10px;
+}
+
+.fondo {
   position: absolute;
   inset: 0;
   z-index: 0;
 }
 
-/* Contenido */
-.content {
+.contenido {
   position: relative;
   display: flex;
   flex-direction: row;
@@ -36,14 +71,14 @@ body {
   background: rgba(0, 0, 0, 0.3);
 }
 
-.cover {
-  flex: 0 0 300px; /* ancho fijo */
+.portada {
+  flex: 0 0 300px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.cover img {
+.portada img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -60,7 +95,7 @@ body {
   mask-size: 100% 100%;
 }
 
-.info {
+.informacion {
   flex: 1;
   padding: 30px;
   display: flex;
@@ -68,22 +103,22 @@ body {
   justify-content: center;
 }
 
-.info h1 {
+.informacion h1 {
   margin: 0;
   font-size: 2em;
 }
 
-.info h3 {
+.informacion h3 {
   margin: 0;
   font-size: 1.2em;
   opacity: 0.8;
 }
 
-.controls {
+.controles {
   margin: 20px 0;
 }
 
-.controls button {
+.btn-control {
   background: none;
   border: none;
   color: #ffd700;
@@ -92,13 +127,25 @@ body {
   cursor: pointer;
 }
 
-.progress {
-  margin-top: auto;
+.progreso {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.progress input[type="range"] {
+.barra-progreso {
+  background: #444;
+  height: 10px;
   flex: 1;
+  border-radius: 5px;
+  cursor: pointer;
+  position: relative;
+  user-select: none;
+}
+
+#progreso {
+  background: #2600ff;
+  height: 100%;
+  width: 0%;
+  border-radius: 5px;
 }
