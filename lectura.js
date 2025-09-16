@@ -4,6 +4,7 @@ import fs from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
 import { parseFile } from "music-metadata";
+import ColorThief from "colorthief";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -22,6 +23,19 @@ app.get("/reproductor_lateral", (req, res) =>
 );
 
 await fs.mkdir(path.join(process.cwd(), "imagenes"), { recursive: true });
+
+app.get("/colorImagen/imagenes/:imagen", async (req, res) => {
+  try {
+    const imagenNombre = req.params.imagen;
+    const rutaImagen = path.resolve(__dirname, "imagenes", imagenNombre);
+
+    const color = await ColorThief.getColor(rutaImagen);
+
+    res.json({ color });
+  } catch (err) {
+    res.status(500).json({ error: "No se pudo obtener el color" });
+  }
+});
 
 async function extraerImagenPorAlbum(album, archivoPath) {
   const nombreImagen = album
@@ -93,7 +107,7 @@ app.get("/archivos", async (req, res) => {
       agrupadoPorAlbum[album].push(cancion);
     }
 
-    console.log(agrupadoPorAlbum);
+    // console.log(agrupadoPorAlbum);
     res.json(agrupadoPorAlbum);
   } catch (err) {
     console.error(err);

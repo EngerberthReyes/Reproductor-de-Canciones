@@ -332,15 +332,21 @@ const crearTarjeta = (cancion, indiceGlobal) => {
   miniatura.dataset.index = indiceGlobal;
 
   const imagen = document.createElement("img");
-  imagen.src = cancion.imagen || "/Blurryface.png";
+  imagen.src = cancion?.imagen || "/Blurryface.png";
   imagen.alt = "clip thumbnail";
-  imagen.crossOrigin = "Anonymous"; // necesario para ColorThief
+  imagen.crossOrigin = "Anonymous";
   miniatura.appendChild(imagen);
-  imagen.onload = () => {
+  imagen.onload = async () => {
     try {
-      const colorThief = new ColorThief(); // color principal
-      const color = colorThief.getColor(imagen); // color principal
-      const [r, g, b] = color;
+      const resultadoImagen = await fetch(
+        `http://localhost:5500/colorImagen/${cancion?.imagen?.replace(
+          /^\//,
+          ""
+        )}`
+      );
+
+      const color = await resultadoImagen?.json();
+      const [r, g, b] = color?.color;
       const esquinaElementos = tarjetaEnvoltura.querySelectorAll(
         ".lateral-izquierdo, .lateral-inferior, .esquina-superior, .esquina-inferior, .lateral-superior, .lateral-derecho"
       );
