@@ -38,12 +38,12 @@ function cargarPortada(indice) {
       const color = ladronColor.getColor(elementoPortada);
       const [r, g, b] = color;
       fondo.style.background = `
-        linear-gradient(to right,
-          rgba(${r},${g},${b},1) 0%,
-          rgba(${r},${g},${b},0.95) 50%,
-          rgba(${r},${g},${b},0.9) 80%,
-          rgba(0,0,0,1) 100%)
-      `;
+linear-gradient(to right,
+rgba(${r},${g},${b},1) 0%,
+rgba(${r},${g},${b},0.95) 50%,
+rgba(${r},${g},${b},0.9) 80%,
+rgba(0,0,0,1) 100%)
+`;
     } catch (e) {
       console.warn("No se pudo extraer color:", e);
       fondo.style.background = "#222";
@@ -65,9 +65,13 @@ class ControladorAudio {
       tiempoActual: document.getElementById("tiempo-actual"),
       barraProgreso: document.getElementById("barra-progreso"),
       progreso: document.getElementById("progreso"),
+      progresoMover: document.getElementById("progreso-mover"),
+      playBtn: document.querySelector(".play-btn"),
+      pauseBtn: document.querySelector(".pause-btn"),
     };
     this.actualizarDetallesCancion();
     this.escucharEventosAudio();
+    this.escucharEventosBotones();
   }
 
   actualizarDetallesCancion() {
@@ -78,6 +82,7 @@ class ControladorAudio {
     this.elementosDOM.duracion.innerText = "00:00";
     this.elementosDOM.tiempoActual.innerText = "00:00";
     this.elementosDOM.progreso.style.width = "0%";
+    this.elementosDOM.progresoMover.style.left = "0%";
     this.audio.src = cancion.ruta;
     cargarPortada(this.indiceActual);
   }
@@ -89,26 +94,22 @@ class ControladorAudio {
     this.reproducir();
   }
 
-  alternarReproduccion() {
-    if (this.audio.paused) {
-      this.reproducir();
-    } else {
-      this.pausar();
-    }
+  reproducir() {
+    this.audio.play();
+    this.elementosDOM.playBtn.style.display = "none";
+    this.elementosDOM.pauseBtn.style.display = "inline-block";
+  }
+
+  pausar() {
+    this.audio.pause();
+    this.elementosDOM.playBtn.style.display = "inline-block";
+    this.elementosDOM.pauseBtn.style.display = "none";
   }
 
   siguienteCancion() {
     this.indiceActual = (this.indiceActual + 1) % this.canciones.length;
     this.actualizarDetallesCancion();
     this.reproducir();
-  }
-
-  reproducir() {
-    this.audio.play();
-  }
-
-  pausar() {
-    this.audio.pause();
   }
 
   escucharEventosAudio() {
@@ -126,6 +127,12 @@ class ControladorAudio {
 
     const barra = this.elementosDOM.barraProgreso;
 
+    const handleDrag = (e) => {
+      if (this.isDragging) {
+        this.actualizarTiempo(e, barra);
+      }
+    };
+
     barra.addEventListener("mousedown", (e) => {
       this.isDragging = true;
       this.actualizarTiempo(e, barra);
@@ -136,17 +143,8 @@ class ControladorAudio {
       this.actualizarTiempo(e.touches[0], barra);
     });
 
-    window.addEventListener("mousemove", (e) => {
-      if (this.isDragging) {
-        this.actualizarTiempo(e, barra);
-      }
-    });
-
-    window.addEventListener("touchmove", (e) => {
-      if (this.isDragging) {
-        this.actualizarTiempo(e.touches[0], barra);
-      }
-    });
+    window.addEventListener("mousemove", handleDrag);
+    window.addEventListener("touchmove", handleDrag);
 
     window.addEventListener("mouseup", () => {
       this.isDragging = false;
@@ -164,6 +162,7 @@ class ControladorAudio {
   actualizarProgreso() {
     const progresoPorc = (this.audio.currentTime / this.audio.duration) * 100;
     this.elementosDOM.progreso.style.width = `${progresoPorc}%`;
+    this.elementosDOM.progresoMover.style.left = `${progresoPorc}%`;
     this.elementosDOM.tiempoActual.innerText = this.formatoTiempo(
       this.audio.currentTime
     );
@@ -172,13 +171,15 @@ class ControladorAudio {
   actualizarTiempo(event, barra) {
     const rect = barra.getBoundingClientRect();
     let offsetX = event.clientX - rect.left;
+    if (event.touches) {
+      offsetX = event.touches[0].clientX - rect.left;
+    }
 
     offsetX = Math.max(0, Math.min(offsetX, rect.width));
-
     const porcentaje = offsetX / rect.width;
 
     this.elementosDOM.progreso.style.width = `${porcentaje * 100}%`;
-
+    this.elementosDOM.progresoMover.style.left = `${porcentaje * 100}%`;
     this.audio.currentTime = porcentaje * this.audio.duration;
     this.elementosDOM.tiempoActual.innerText = this.formatoTiempo(
       this.audio.currentTime
@@ -192,17 +193,20 @@ class ControladorAudio {
       .toString()
       .padStart(2, "0")}`;
   }
+  escucharEventosBotones() {
+    this.elementosDOM.playBtn.addEventListener("click", () =>
+      this.reproducir()
+    );
+    this.elementosDOM.pauseBtn.addEventListener("click", () => this.pausar());
+    this.audio.addEventListener("ended", () => this.siguienteCancion());
+    document
+      .querySelector(".prev")
+      .addEventListener("click", () => this.cancionAnterior());
+    document
+      .querySelector(".next")
+      .addEventListener("click", () => this.siguienteCancion());
+  }
 }
 
 const elementoAudio = document.getElementById("audioPlayer");
 const controlador = new ControladorAudio(elementoAudio, canciones);
-
-document
-  .querySelector(".prev")
-  .addEventListener("click", () => controlador.cancionAnterior());
-document
-  .querySelector(".play")
-  .addEventListener("click", () => controlador.alternarReproduccion());
-document
-  .querySelector(".next")
-  .addEventListener("click", () => controlador.siguienteCancion());

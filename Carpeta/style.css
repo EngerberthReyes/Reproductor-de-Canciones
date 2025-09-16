@@ -131,21 +131,41 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
+  margin-top: 15px;
 }
 
 .barra-progreso {
-  background: #444;
-  height: 10px;
+  background: rgba(255, 255, 255, 0.2);
+  height: 4px;
   flex: 1;
   border-radius: 5px;
   cursor: pointer;
   position: relative;
   user-select: none;
+  transition: background-color 0.2s ease;
 }
 
 #progreso {
-  background: #2600ff;
+  background: #ffd700;
   height: 100%;
   width: 0%;
   border-radius: 5px;
+}
+
+#progreso-mover {
+  display: block;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 12px;
+  height: 12px;
+  background-color: #fff;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.barra-progreso:hover #progreso-mover,
+.barra-progreso:active #progreso-mover {
+  opacity: 1;
 }
