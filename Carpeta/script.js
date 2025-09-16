@@ -11,7 +11,7 @@ const canciones = [
     titulo: "La Mochila del Mundo",
     ruta: "La Mochila del Mundo.mp3",
     artista: "Alan Sutton",
-    album: "Alto Tiene que Cambiar",
+    album: "Algo Tiene Que Cambiar",
     portada: "./Algo Tiene Que Cambiar.png",
     duracion: "00:00",
   },
