@@ -199,12 +199,22 @@ class ControladorAudio {
     });
 
     this.audio.addEventListener("ended", () => this.siguienteCancion());
-    document
-      .querySelector(".prev")
-      .addEventListener("click", () => this.cancionAnterior());
-    document
-      .querySelector(".next")
-      .addEventListener("click", () => this.siguienteCancion());
+    document.querySelector(".prev").addEventListener("click", () => {
+      if (!this.elementosDOM.playBtn.classList.contains("playing")) {
+        this.cancionAnterior();
+        this.pausar();
+      } else {
+        this.cancionAnterior();
+      }
+    });
+    document.querySelector(".next").addEventListener("click", () => {
+      if (!this.elementosDOM.playBtn.classList.contains("playing")) {
+        this.siguienteCancion();
+        this.pausar();
+      } else {
+        this.siguienteCancion();
+      }
+    });
   }
 }
 
