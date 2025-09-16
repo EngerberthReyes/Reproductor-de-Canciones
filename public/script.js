@@ -154,7 +154,9 @@ cancionesBlurryface.forEach((c, idx) => indexMap.set(c.ruta, idx));
 // helpers (sin cambios importantes salvo uso de dataset en crearTarjeta)
 const clasesLaterales = [
   "lateral-izquierdo",
+  "lateral-derecho",
   "lateral-inferior",
+  "lateral-superior",
   "esquina-superior",
   "esquina-inferior",
 ];
@@ -293,6 +295,9 @@ const activarAudio = (
   const envoltura = boton.parentElement;
   const esquinaSup = envoltura.querySelector(".esquina-superior");
   const esquinaInf = envoltura.querySelector(".esquina-inferior");
+  const lateralSuperior = envoltura.querySelector(".lateral-superior");
+  if (lateralSuperior)
+    lateralSuperior.style.transform = "translateY(-0.4rem) scale(1)";
   if (esquinaSup) esquinaSup.style.transform = "translateY(-0.4rem) scale(1)";
   if (esquinaInf) esquinaInf.style.transform = "translateX(0.4rem) scale(1)";
 
@@ -337,20 +342,27 @@ const crearTarjeta = (cancion, indiceGlobal) => {
       const color = colorThief.getColor(imagen); // color principal
       const [r, g, b] = color;
       const esquinaElementos = tarjetaEnvoltura.querySelectorAll(
-        ".lateral-izquierdo, .lateral-inferior, .esquina-superior, .esquina-inferior"
+        ".lateral-izquierdo, .lateral-inferior, .esquina-superior, .esquina-inferior, .lateral-superior, .lateral-derecho"
       );
 
       esquinaElementos.forEach((el) => {
-        if (el.classList.contains("lateral-izquierdo")) {
+        const classList = el.classList;
+        if (
+          classList.contains("lateral-izquierdo") ||
+          classList.contains("lateral-inferior") ||
+          classList.contains("lateral-superior") ||
+          classList.contains("lateral-derecho")
+        ) {
           el.style.background = `rgb(${r},${g},${b})`;
-        } else if (el.classList.contains("lateral-inferior")) {
-          el.style.background = `rgb(${r},${g},${b})`;
-        } else if (el.classList.contains("esquina-superior")) {
-          el.style.borderRight = `0.4rem solid rgb(${r},${g},${b})`;
-        } else if (el.classList.contains("esquina-inferior")) {
-          el.style.borderTop = `0.4rem solid rgb(${r},${g},${b})`;
+        } else {
+          if (classList.contains("esquina-superior")) {
+            el.style.borderRight = `0.4rem solid rgb(${r},${g},${b})`;
+          } else if (classList.contains("esquina-inferior")) {
+            el.style.borderTop = `0.4rem solid rgb(${r},${g},${b})`;
+          }
         }
       });
+
       // Fondo más fuerte y extendido hacia la derecha
       tarjetaEnvoltura.style.background = `
       linear-gradient(to right,
@@ -369,7 +381,7 @@ const crearTarjeta = (cancion, indiceGlobal) => {
       imagen.style.maskSize = "100% 100%";
     } catch (e) {
       console.warn("No se pudo extraer color:", e);
-      tarjetaEnvoltura.style.background = "#222";
+      tarjetaEnvoltura.style.background = "#000000";
     }
   };
 
