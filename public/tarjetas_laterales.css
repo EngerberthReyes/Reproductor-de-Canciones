@@ -58,6 +58,8 @@ h2 {
 
 .seccionTitulo {
   width: 58%;
+  box-sizing: border-box;
+  overflow-wrap: break-word;
 }
 
 .tiempo,
