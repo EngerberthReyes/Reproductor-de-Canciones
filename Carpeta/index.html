@@ -16,12 +16,11 @@
           <p id="artist">Artista</p>
           <audio id="audioPlayer"></audio>
           <section class="controles">
-            <button class="btn-control prev">⏮️</button>
-            <button class="btn-control play-btn">▶️</button>
-            <button class="btn-control pause-btn" style="display: none">
-              ⏸️
-            </button>
-            <button class="btn-control next">⏭️</button>
+            <button class="btn-control prev">⏮</button>
+            <section class="playpause">
+              <section class="button"></section>
+            </section>
+            <button class="btn-control next">⏭</button>
           </section>
           <section class="progreso">
             <span id="tiempo-actual">00:00</span>
@@ -32,7 +31,6 @@
             <span id="duracion">00:00</span>
           </section>
         </section>
-
         <section class="portada">
           <img id="cover-img" crossorigin="anonymous" src="" alt="Portada" />
         </section>

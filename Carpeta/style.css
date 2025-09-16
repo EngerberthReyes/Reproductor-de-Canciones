@@ -115,6 +115,7 @@ body {
 }
 
 .controles {
+  display: flex;
   margin: 20px 0;
 }
 
@@ -123,7 +124,6 @@ body {
   border: none;
   color: #ffd700;
   font-size: 24px;
-  margin-right: 10px;
   cursor: pointer;
 }
 
@@ -168,4 +168,42 @@ body {
 .barra-progreso:hover #progreso-mover,
 .barra-progreso:active #progreso-mover {
   opacity: 1;
+}
+
+.playpause {
+  padding: 20px;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: 0.3s ease-in-out;
+}
+
+.playpause .button {
+  width: 2rem;
+  height: 2rem;
+  background: #f0f0f0;
+  transition: inherit;
+  clip-path: polygon(
+    0 0,
+    50% 25%,
+    50% 75%,
+    50% 75%,
+    50% 25%,
+    100% 50%,
+    100% 50%,
+    0 100%
+  );
+}
+
+.playpause.playing .button {
+  clip-path: polygon(
+    0 0,
+    40% 0,
+    40% 100%,
+    60% 100%,
+    60% 0,
+    100% 0,
+    100% 100%,
+    0 100%
+  );
 }

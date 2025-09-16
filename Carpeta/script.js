@@ -66,8 +66,7 @@ class ControladorAudio {
       barraProgreso: document.getElementById("barra-progreso"),
       progreso: document.getElementById("progreso"),
       progresoMover: document.getElementById("progreso-mover"),
-      playBtn: document.querySelector(".play-btn"),
-      pauseBtn: document.querySelector(".pause-btn"),
+      playBtn: document.querySelector(".playpause"),
     };
     this.actualizarDetallesCancion();
     this.escucharEventosAudio();
@@ -96,14 +95,10 @@ class ControladorAudio {
 
   reproducir() {
     this.audio.play();
-    this.elementosDOM.playBtn.style.display = "none";
-    this.elementosDOM.pauseBtn.style.display = "inline-block";
   }
 
   pausar() {
     this.audio.pause();
-    this.elementosDOM.playBtn.style.display = "inline-block";
-    this.elementosDOM.pauseBtn.style.display = "none";
   }
 
   siguienteCancion() {
@@ -194,10 +189,15 @@ class ControladorAudio {
       .padStart(2, "0")}`;
   }
   escucharEventosBotones() {
-    this.elementosDOM.playBtn.addEventListener("click", () =>
-      this.reproducir()
-    );
-    this.elementosDOM.pauseBtn.addEventListener("click", () => this.pausar());
+    this.elementosDOM.playBtn.addEventListener("click", () => {
+      this.elementosDOM.playBtn.classList.toggle("playing");
+      if (!this.elementosDOM.playBtn.classList.contains("playing")) {
+        this.pausar();
+      } else {
+        this.reproducir();
+      }
+    });
+
     this.audio.addEventListener("ended", () => this.siguienteCancion());
     document
       .querySelector(".prev")
