@@ -244,8 +244,7 @@ h2 {
 
 h2 {
   font-size: 20px;
-  width: 75%;
-  display: flex;
+  display: inline-block;
   justify-content: space-between;
   background: #000000;
   box-sizing: border-box;
