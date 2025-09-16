@@ -16,10 +16,8 @@ app.use(express.json());
 app.use("/canciones", express.static(path.join(process.cwd(), "Canciones")));
 app.use("/imagenes", express.static(path.join(process.cwd(), "imagenes")));
 app.use(express.static(path.join(__dirname, "public")));
-
-app.get("/", (req, res) => res.sendFile(__dirname + "/index.html"));
-app.get("/reproductor_lateral", (req, res) =>
-  res.sendFile(__dirname + "/reproductor_lateral.html")
+app.use(
+  express.static(path.join(__dirname, "paginas"), { extensions: ["html"] })
 );
 
 await fs.mkdir(path.join(process.cwd(), "imagenes"), { recursive: true });
