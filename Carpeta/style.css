@@ -108,6 +108,10 @@ body {
   font-size: 2em;
 }
 
+#artist {
+  margin-bottom: 0;
+}
+
 .informacion h3 {
   margin: 0;
   font-size: 1.2em;
