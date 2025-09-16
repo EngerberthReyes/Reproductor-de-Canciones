@@ -32,9 +32,16 @@ function cargarPortada(indice) {
   const elementoPortada = document.getElementById("cover-img");
   const fondo = document.getElementById("bg");
   elementoPortada.crossOrigin = "Anonymous";
-  elementoPortada.src = cancion.portada;
+  elementoPortada.src = cancion?.portada;
   elementoPortada.onload = () => {
     try {
+      const link = document.querySelector("link[rel~='icon']");
+      if (!link) {
+        link = document.createElement("link");
+        link.rel = "icon";
+        document.head.appendChild(link);
+      }
+      link.href = cancion?.portada;
       const color = ladronColor.getColor(elementoPortada);
       const [r, g, b] = color;
       fondo.style.background = `
