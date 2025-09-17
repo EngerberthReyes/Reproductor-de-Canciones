@@ -311,6 +311,25 @@ const activarAudio = (
   audio.play();
   indiceActual = indiceGlobal;
 };
+const actualizarTituloYFavicon = (cancion) => {
+  if (!cancion) return;
+
+  // Cambiar el título
+  document.title = `${cancion?.nombre} - ${cancion?.album || "—"}`;
+
+  // Cambiar el favicon
+  let link =
+    document.querySelector("link[rel='icon']") ||
+    document.querySelector("link[rel='shortcut icon']");
+
+  if (!link) {
+    link = document.createElement("link");
+    link.rel = "icon";
+    document.head.appendChild(link);
+  }
+
+  link.href = cancion.imagen || "/Blurryface.png";
+};
 
 // crearTarjeta ahora recibe índice global y asigna dataset-* para referencia fiable
 const crearTarjeta = (cancion, indiceGlobal) => {
@@ -496,16 +515,8 @@ const crearTarjeta = (cancion, indiceGlobal) => {
     if (!moved) {
       // click normal
       if (audio.paused) {
-        document.title = `${cancion?.nombre} - ${cancion?.album}`;
-        const link =
-          document.querySelector("link[rel='icon']") ||
-          document.querySelector("link[rel='shortcut icon']");
-        if (!link) {
-          link = document.createElement("link");
-          link.rel = "icon";
-          document.head.appendChild(link);
-        }
-        link.href = cancion?.imagen;
+        actualizarTituloYFavicon(cancionesBlurryface[indiceGlobal]);
+
         boton.click(); // reproducir
       } else {
         audio.pause();
@@ -650,24 +661,8 @@ for (const album in cancionesPorAlbum) {
 
       // Calcular siguiente índice en el álbum con bucle
       const siguienteIdxEnAlbum = (idxEnAlbum + 1) % cancionesDelAlbum.length;
-      document.title = `${cancionesBlurryface[siguienteIdxEnAlbum]?.nombre} - ${
-        cancionesBlurryface[idxEnAlbum + 1]?.album
-      }`;
-      // Encuentra un elemento link con el atributo rel="icon" o rel="shortcut icon"
-      const link =
-        document.querySelector("link[rel='icon']") ||
-        document.querySelector("link[rel='shortcut icon']");
+      // Obtener la siguiente canción (álbum actual o siguiente álbum)
 
-      // Si no se encuentra un link, crea uno nuevo
-      if (!link) {
-        link = document.createElement("link");
-        link.rel = "icon";
-        document.head.appendChild(link);
-      }
-
-      // Asigna la imagen de la siguiente canción como favicon
-      // La validación `?.imagen` es excelente para evitar errores si la imagen no existe
-      link.href = cancionesBlurryface[idxEnAlbum + 1]?.imagen;
       if (siguienteIdxEnAlbum !== 0) {
         // Obtener la canción siguiente en ese álbum
         const siguienteCancion = cancionesDelAlbum[siguienteIdxEnAlbum];
@@ -724,7 +719,9 @@ for (const album in cancionesPorAlbum) {
         const siguienteIndiceGlobalAlbum = indexMap.get(
           siguienteCancionAlbum.ruta
         );
-
+        actualizarTituloYFavicon(
+          cancionesBlurryface[siguienteIndiceGlobalAlbum]
+        );
         if (typeof siguienteIndiceGlobalAlbum === "number") {
           const siguienteBotonAlbum = document.querySelector(
             `button[data-index="${siguienteIndiceGlobalAlbum}"]`
