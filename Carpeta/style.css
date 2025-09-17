@@ -3,25 +3,20 @@
   src: url("../public/GoogleSansCode-Medium.ttf") format("truetype");
 }
 
-html,
-body {
-  --s: 200px;
-  --c1: #1d1d1d;
-  --c2: #4e4f51;
-  --c3: #3c3c3c;
-  background: repeating-conic-gradient(
-        from 30deg,
-        #0000 0 120deg,
-        var(--c3) 0 50%
-      )
-      calc(var(--s) / 2) calc(var(--s) * tan(30deg) / 2),
-    repeating-conic-gradient(
-      from 30deg,
-      var(--c1) 0 60deg,
-      var(--c2) 0 120deg,
-      var(--c3) 0 50%
-    );
-  background-size: var(--s) calc(var(--s) * tan(30deg));
+::selection {
+  background-color: #eeeeee;
+  color: #000000;
+}
+
+html {
+  --s: 100px;
+  --c1: #000000;
+  --c2: #230552;
+
+  --_g: var(--c1) 90deg, #0000 90.5deg;
+  background: conic-gradient(from -45deg, var(--_g)),
+    conic-gradient(from 135deg, var(--_g)) calc(var(--s) / 2) 0, var(--c2);
+  background-size: var(--s) var(--s);
 }
 
 body {
@@ -30,6 +25,7 @@ body {
   margin: 0;
   padding: 20px;
   display: flex;
+  user-select: none;
   flex-direction: column;
   align-items: center;
   min-height: 100vh;

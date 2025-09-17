@@ -9,16 +9,14 @@
 }
 
 html {
-  --s: 50px;
-  --c1: #292522;
-  --c2: #efd9b4;
+  --s: 100px;
+  --c1: #000000;
+  --c2: #230552;
 
-  --c: #0000 75%, var(--c1) 0;
-  --g1: conic-gradient(at 75% 25%, var(--c));
-  --g2: conic-gradient(at 25% 75%, var(--c));
-  background: var(--g1), var(--g1) var(--s) var(--s), var(--g2),
-    var(--g2) var(--s) var(--s) var(--c2);
-  background-size: calc(2 * var(--s)) calc(2 * var(--s));
+  --_g: var(--c1) 90deg, #0000 90.5deg;
+  background: conic-gradient(from -45deg, var(--_g)),
+    conic-gradient(from 135deg, var(--_g)) calc(var(--s) / 2) 0, var(--c2);
+  background-size: var(--s) var(--s);
 }
 
 html,
