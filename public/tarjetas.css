@@ -255,9 +255,16 @@ h2 {
   display: inline-block;
   user-select: auto;
   pointer-events: initial;
-  background: #000000;
   box-sizing: border-box;
   padding: 1rem;
+  --s: 20px;
+  --c1: #000000;
+  --c2: #171717;
+
+  --_g: var(--c1) 90deg, #0000 90.5deg;
+  background: conic-gradient(from -45deg, var(--_g)),
+    conic-gradient(from 135deg, var(--_g)) calc(var(--s) / 2) 0, var(--c2);
+  background-size: var(--s) var(--s);
 }
 
 .overlay {
