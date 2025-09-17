@@ -68,6 +68,7 @@ h2 {
   margin-top: 0.5rem;
   box-sizing: border-box;
   overflow-wrap: break-word;
+  transition: transform 100ms ease;
 }
 
 .tiempo,
@@ -285,10 +286,8 @@ h2 {
 .tarjeta-envoltura:hover button,
 .tarjeta-envoltura:hover .titulo,
 .tarjeta-envoltura:hover .duracion,
-.tarjeta-envoltura:hover .tiempo {
-  transform: translate3d(6px, -6px, 0px);
-}
-
+.tarjeta-envoltura:hover .tiempo,
+.tarjeta-envoltura:hover .seccionTitulo,
 .tarjeta-envoltura:hover .overlay {
   transform: translate3d(6px, -6px, 0px);
 }

@@ -103,6 +103,7 @@ const resetearEstado = (excluirIndice = null) => {
     const audio = envoltura.querySelector("audio");
     const duracionElem = envoltura.querySelector(".duracion");
     const overlay = envoltura.querySelector(".overlay");
+    const seccionTitulo = envoltura.querySelector(".seccionTitulo");
     if (audio) {
       audio.pause();
       if (idx !== excluirIndice) {
@@ -122,6 +123,7 @@ const resetearEstado = (excluirIndice = null) => {
     if (overlay && idx !== excluirIndice) {
       overlay.style.background = "";
       overlay.style.transform = "";
+      seccionTitulo.style.transform = "";
     }
     if (idx !== excluirIndice) {
       const h1 = boton.querySelector("h1");
@@ -159,7 +161,9 @@ const activarAudio = (
   const h1Overlay = overlay.querySelector("h1");
   const tiempo = overlay.querySelector(".tiempo");
   const duracion = overlay.querySelector(".duracion");
+  const seccionTitulo = overlay.querySelector(".seccionTitulo");
   boton.style.transform =
+    seccionTitulo.style.transform =
     tarjeta.style.transform =
     h1Overlay.style.transform =
     tiempo.style.transform =
@@ -348,6 +352,7 @@ const crearTarjeta = (cancion, indiceGlobal) => {
       } else {
         audio.pause();
         overlay.style.transform = "";
+        seccionTitulo.style.transform = "";
         overlay.querySelector("h1").textContent = `▶️ ${
           boton.dataset.name || "—"
         }`;
