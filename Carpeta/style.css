@@ -72,6 +72,7 @@ body {
   position: relative;
   display: flex;
   flex-direction: row;
+  justify-content: flex-end;
   z-index: 1;
   background: rgba(0, 0, 0, 0.3);
 }
@@ -102,10 +103,13 @@ body {
 
 .informacion {
   flex: 1;
+  position: absolute;
+  width: 92%;
   padding: 30px;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  z-index: 50;
 }
 
 .informacion h1 {
@@ -125,7 +129,13 @@ body {
 
 .controles {
   display: flex;
-  margin: 20px 0;
+  margin: 10px 0 5px 0px;
+}
+
+.tiempos {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1rem;
 }
 
 .btn-control {
