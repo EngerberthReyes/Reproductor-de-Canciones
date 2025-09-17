@@ -437,6 +437,7 @@ const crearTarjeta = (cancion, indiceGlobal) => {
         boton.click();
       } else {
         audio.pause();
+        overlay.style.transform = "";
         overlay.querySelector("h1").textContent = `▶️ ${
           boton.dataset.name || "—"
         }`;
