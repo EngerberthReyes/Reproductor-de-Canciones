@@ -46,22 +46,26 @@ button {
 .titulo,
 h2 {
   font-family: "Google Sans Code Medium", sans-serif;
-  font-size: 16px;
   user-select: none;
+  font-size: 16px;
   font-weight: bold;
   word-break: break-word;
   text-align: left;
   pointer-events: none;
   background: #000000b3;
-  display: inline-block;
   color: #eeeeee;
   padding: 2px 6px;
   border-radius: 4px;
+  display: inline;
+  line-height: 1.6;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
   transition: transform 100ms ease;
 }
 
 .seccionTitulo {
   width: 58%;
+  margin-top: 0.5rem;
   box-sizing: border-box;
   overflow-wrap: break-word;
 }
