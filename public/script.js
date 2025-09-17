@@ -551,6 +551,7 @@ for (const album in cancionesPorAlbum) {
           );
           const siguienteAudio =
             siguienteBoton?.parentElement.querySelector("audio");
+          actualizarTituloYFavicon(cancionesBlurryface[siguienteIndiceGlobal]);
           if (siguienteBoton && siguienteAudio) {
             resetearEstado(siguienteIndiceGlobal);
             const duracionSig =
