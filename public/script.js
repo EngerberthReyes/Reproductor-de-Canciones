@@ -236,7 +236,7 @@ const activarAudio = (
     if (audio.isDragging) return;
     const actual = formatearTiempo(audio.currentTime);
     duracionElem.textContent = `${actual} / ${duracionTotal}`;
-    overlay.style.background = `linear-gradient(to right, #9147ff88 ${
+    overlay.style.background = `linear-gradient(to right, #23055288 ${
       (audio.currentTime / audio.duration) * 100 || 0
     }%, transparent ${(audio.currentTime / audio.duration) * 100 || 0}%)`;
   };
@@ -525,7 +525,7 @@ for (const album in cancionesPorAlbum) {
         overlay.querySelector("h1").textContent = `⏸️ ${
           boton.dataset.name || "—"
         }`;
-        overlay.style.background = `linear-gradient(to right, #9147ff88 ${
+        overlay.style.background = `linear-gradient(to right, #23055288 ${
           (audio.currentTime / audio.duration) * 100 || 0
         }%, transparent ${(audio.currentTime / audio.duration) * 100 || 0}%)`;
         resetearEstado(indiceActual);
