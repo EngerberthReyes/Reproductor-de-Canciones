@@ -87,7 +87,7 @@ h2 {
 
 .seccionPrincipal {
   display: flex;
-  flex-direction: column;
+  flex-flow: wrap row;
   gap: 1rem;
   width: 75%;
   align-items: stretch;
@@ -97,7 +97,7 @@ h2 {
 .tarjeta-envoltura {
   display: flex;
   justify-content: space-between;
-  width: 100%;
+  width: 49%;
   box-sizing: border-box;
   transition: transform 100ms ease;
 }
