@@ -265,6 +265,7 @@ const activarAudio = (
   const duracionTotal = formatearTiempo(audio.duration || 0);
 
   const actualizarProgreso = () => {
+    if (audio.isDragging) return;
     const actual = formatearTiempo(audio.currentTime);
     duracionElem.textContent = `${actual} / ${duracionTotal}`;
     const progreso = (audio.currentTime / audio.duration) * 100 || 0;
@@ -303,7 +304,7 @@ const activarAudio = (
 
   // transformar sólo el overlay actual (ya lo tenemos)
   overlay.style.transform = "translate3d(6px, -6px, 0px)";
-  h1Overlay.textContent = `▶️ ${
+  h1Overlay.textContent = `⏸️ ${
     boton.dataset.name || cancionesBlurryface[indiceGlobal].nombre || ""
   }`;
 
@@ -457,7 +458,110 @@ const crearTarjeta = (cancion, indiceGlobal) => {
   seccionTitulo.appendChild(h1Overlay);
   overlay.append(seccionTitulo, tiempo, duracion);
   tarjetaEnvoltura.style.position = "relative";
-  overlay.addEventListener("click", () => boton.click());
+  let isDragging = false;
+  let dragStartX = 0;
+  let moved = false;
+
+  const calcularProgreso = (evento, barraElemento, audioElemento) => {
+    const rect = barraElemento.getBoundingClientRect();
+    const offsetX = evento.clientX - rect.left;
+    const percentage = Math.max(0, Math.min(1, offsetX / rect.width));
+    return percentage * audioElemento.duration;
+  };
+
+  const actualizarOverlay = (tiempo, audioElemento, overlayElemento) => {
+    const progreso = (tiempo / audioElemento.duration) * 100 || 0;
+    overlayElemento.style.background = `linear-gradient(to right, #9147ff88 ${progreso}%, transparent ${progreso}%)`;
+  };
+
+  // --- drag con mouse ---
+  overlay.addEventListener("mousedown", (e) => {
+    dragStartX = e.clientX;
+    moved = false;
+    isDragging = true;
+    audio.isDragging = true;
+  });
+
+  document.addEventListener("mousemove", (e) => {
+    if (!isDragging) return;
+    if (Math.abs(e.clientX - dragStartX) > 5) moved = true; // umbral
+    if (moved) {
+      const tiempoPreview = calcularProgreso(e, overlay, audio);
+      actualizarOverlay(tiempoPreview, audio, overlay); // solo visual, sin tocar audio.currentTime
+    }
+  });
+
+  document.addEventListener("mouseup", (e) => {
+    if (!isDragging) return;
+    if (!moved) {
+      // click normal
+      if (audio.paused) {
+        document.title = `${cancion?.nombre} - ${cancion?.album}`;
+        const link =
+          document.querySelector("link[rel='icon']") ||
+          document.querySelector("link[rel='shortcut icon']");
+        if (!link) {
+          link = document.createElement("link");
+          link.rel = "icon";
+          document.head.appendChild(link);
+        }
+        link.href = cancion?.imagen;
+        boton.click(); // reproducir
+      } else {
+        audio.pause();
+        const h1Overlay = overlay.querySelector("h1");
+        document.querySelectorAll(".overlay").forEach((el) => {
+          el.style.transform = "";
+        });
+        h1Overlay.textContent = `▶️ ${boton.dataset.name || "—"}`;
+        resetearEstado(indiceActual);
+      }
+    } else {
+      // aplicar el cambio de tiempo recién al soltar
+      const tiempoFinal = calcularProgreso(e, overlay, audio);
+      audio.currentTime = tiempoFinal;
+      actualizarOverlay(tiempoFinal, audio, overlay);
+    }
+    isDragging = false;
+    audio.isDragging = false;
+  });
+
+  // --- soporte táctil ---
+  overlay.addEventListener("touchstart", (e) => {
+    const touch = e.touches[0];
+    dragStartX = touch.clientX;
+    moved = false;
+    isDragging = true;
+    audio.isDragging = true;
+  });
+
+  overlay.addEventListener("touchmove", (e) => {
+    if (!isDragging) return;
+    const touch = e.touches[0];
+    if (Math.abs(touch.clientX - dragStartX) > 5) moved = true;
+    if (moved) {
+      const tiempoPreview = calcularProgreso(touch, overlay, audio);
+      actualizarOverlay(tiempoPreview, audio, overlay);
+    }
+  });
+
+  overlay.addEventListener("touchend", (e) => {
+    if (!isDragging) return;
+    if (!moved) {
+      if (audio.paused) {
+        boton.click();
+      } else {
+        audio.pause();
+      }
+    } else {
+      const touch = e.changedTouches[0];
+      const tiempoFinal = calcularProgreso(touch, overlay, audio);
+      audio.currentTime = tiempoFinal;
+      actualizarOverlay(tiempoFinal, audio, overlay);
+    }
+    isDragging = false;
+    audio.isDragging = false;
+  });
 
   tarjetaEnvoltura.append(boton, audio, tarjeta, overlay);
   return { tarjetaEnvoltura, boton, audio, duracion, tarjeta, overlay };
@@ -546,7 +650,24 @@ for (const album in cancionesPorAlbum) {
 
       // Calcular siguiente índice en el álbum con bucle
       const siguienteIdxEnAlbum = (idxEnAlbum + 1) % cancionesDelAlbum.length;
+      document.title = `${cancionesBlurryface[siguienteIdxEnAlbum]?.nombre} - ${
+        cancionesBlurryface[idxEnAlbum + 1]?.album
+      }`;
+      // Encuentra un elemento link con el atributo rel="icon" o rel="shortcut icon"
+      const link =
+        document.querySelector("link[rel='icon']") ||
+        document.querySelector("link[rel='shortcut icon']");
 
+      // Si no se encuentra un link, crea uno nuevo
+      if (!link) {
+        link = document.createElement("link");
+        link.rel = "icon";
+        document.head.appendChild(link);
+      }
+
+      // Asigna la imagen de la siguiente canción como favicon
+      // La validación `?.imagen` es excelente para evitar errores si la imagen no existe
+      link.href = cancionesBlurryface[idxEnAlbum + 1]?.imagen;
       if (siguienteIdxEnAlbum !== 0) {
         // Obtener la canción siguiente en ese álbum
         const siguienteCancion = cancionesDelAlbum[siguienteIdxEnAlbum];
@@ -558,6 +679,7 @@ for (const album in cancionesPorAlbum) {
           const siguienteBoton = document.querySelector(
             `button[data-index="${siguienteIndiceGlobal}"]`
           );
+
           const siguienteAudio =
             siguienteBoton?.parentElement.querySelector("audio");
 
