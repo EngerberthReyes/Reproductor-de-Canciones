@@ -6,38 +6,53 @@ import { fileURLToPath } from "url";
 import { parseFile } from "music-metadata";
 import ColorThief from "colorthief";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const app = express();
+const nombreDirectorio = path.dirname(fileURLToPath(import.meta.url));
+const aplicacion = express();
 
 const puerto = 5500;
 
-app.use(cors());
-app.use(express.json());
-app.use("/canciones", express.static(path.join(process.cwd(), "Canciones")));
-app.use("/imagenes", express.static(path.join(process.cwd(), "imagenes")));
-app.use(express.static(path.join(__dirname, "public")));
-app.use(
-  express.static(path.join(__dirname, "paginas"), { extensions: ["html"] })
+aplicacion.use(cors());
+aplicacion.use(express.json());
+aplicacion.use(
+  "/canciones",
+  express.static(path.join(process.cwd(), "Canciones"))
+);
+aplicacion.use(
+  "/imagenes",
+  express.static(path.join(process.cwd(), "imagenes"))
+);
+aplicacion.use(express.static(path.join(nombreDirectorio, "public")));
+aplicacion.use(
+  express.static(path.join(nombreDirectorio, "paginas"), {
+    extensions: ["html"],
+  })
 );
 
 await fs.mkdir(path.join(process.cwd(), "imagenes"), { recursive: true });
 
-app.get("/colorImagen/imagenes/:imagen", async (req, res) => {
-  try {
-    const imagenNombre = req.params.imagen;
-    const rutaImagen = path.resolve(__dirname, "imagenes", imagenNombre);
+aplicacion.get(
+  "/colorImagen/imagenes/:nombreImagen",
+  async (peticion, respuesta) => {
+    try {
+      const nombreImagen = peticion.params.nombreImagen;
+      const rutaImagen = path.resolve(
+        nombreDirectorio,
+        "imagenes",
+        nombreImagen
+      );
 
-    const color = await ColorThief.getColor(rutaImagen);
+      const color = await ColorThief.getColor(rutaImagen);
 
-    res.json({ color });
-  } catch (err) {
-    res.status(500).json({ error: "No se pudo obtener el color" });
+      respuesta.json({ color });
+    } catch (error) {
+      respuesta.status(500).json({ error: "No se pudo obtener el color" });
+    }
   }
-});
+);
 
-async function extraerImagenPorAlbum(album, archivoPath) {
-  const nombreImagen = album
-    ? album.replace(/[\\/:*?"<>|]/g, "_") + ".png"
+async function obtenerImagenPorAlbum(nombreAlbum, rutaArchivo) {
+  const nombreImagen = nombreAlbum
+    ? nombreAlbum.replace(/[\\/:*?"<>|]/g, "_") + ".png"
     : "default.png";
   const rutaImagen = path.join("imagenes", nombreImagen);
 
@@ -46,73 +61,78 @@ async function extraerImagenPorAlbum(album, archivoPath) {
     return "/" + rutaImagen.replace(/\\/g, "/");
   } catch {
     try {
-      const metadata = await parseFile(archivoPath);
-      const picture = metadata.common.picture?.[0];
-      if (picture) {
-        await fs.writeFile(rutaImagen, picture.data);
+      const metadatos = await parseFile(rutaArchivo);
+      const portada = metadatos.common.picture?.[0];
+      if (portada) {
+        await fs.writeFile(rutaImagen, portada.data);
         return "/" + rutaImagen.replace(/\\/g, "/");
       }
-    } catch (err) {
-      console.error("Error al extraer imagen:", archivoPath, err.message);
+    } catch (error) {
+      console.error("Error al extraer imagen:", rutaArchivo, error.message);
     }
   }
   return "/imagenes/Blurryface.png";
 }
 
-app.get("/archivos", async (req, res) => {
+aplicacion.get("/archivos", async (peticion, respuesta) => {
   try {
-    const carpeta = path.join(__dirname, "/canciones");
+    const carpetaCanciones = path.join(nombreDirectorio, "/canciones");
     const extensionesAudio = [".mp3", ".wav", ".ogg", ".flac", ".m4a", ".aac"];
 
-    const archivos = (await fs.readdir(carpeta)).filter((archivo) =>
-      extensionesAudio.some((ext) => archivo.toLowerCase().endsWith(ext))
+    const archivosCancion = (await fs.readdir(carpetaCanciones)).filter(
+      (archivo) =>
+        extensionesAudio.some((extension) =>
+          archivo.toLowerCase().endsWith(extension)
+        )
     );
 
     const albumesProcesados = new Map();
-    const agrupadoPorAlbum = {};
+    const agrupacionPorAlbum = {};
 
-    for (const archivo of archivos) {
-      const rutaArchivo = path.join(carpeta, archivo);
-      const metadata = await parseFile(rutaArchivo);
+    for (const archivoActual of archivosCancion) {
+      const rutaArchivo = path.join(carpetaCanciones, archivoActual);
+      const metadatos = await parseFile(rutaArchivo);
 
-      const numero = metadata.common.track?.no || null;
-      const titulo = metadata.common.title || archivo.replace(/\.[^/.]+$/, "");
-      const artista = metadata.common.artist || "Desconocido";
-      const album = metadata.common.album || "Desconocido";
-      const anio = metadata.common.year || null;
+      const numeroPista = metadatos.common.track?.no || null;
+      const titulo =
+        metadatos.common.title || archivoActual.replace(/\.[^/.]+$/, "");
+      const artista = metadatos.common.artist || "Desconocido";
+      const album = metadatos.common.album || "Desconocido";
+      const anio = metadatos.common.year || null;
 
-      let imagen;
+      let imagenPortada;
       if (albumesProcesados.has(album)) {
-        imagen = albumesProcesados.get(album);
+        imagenPortada = albumesProcesados.get(album);
       } else {
-        imagen = await extraerImagenPorAlbum(album, rutaArchivo);
-        albumesProcesados.set(album, imagen);
+        imagenPortada = await obtenerImagenPorAlbum(album, rutaArchivo);
+        albumesProcesados.set(album, imagenPortada);
       }
 
       const cancion = {
-        numero,
+        numero: numeroPista,
         nombre: titulo,
-        artista,
-        album,
-        anio,
-        ruta: `/canciones/${encodeURIComponent(archivo)}`,
-        imagen,
+        artista: artista,
+        album: album,
+        anio: anio,
+        ruta: `/canciones/${encodeURIComponent(archivoActual)}`,
+        imagen: imagenPortada,
       };
 
-      if (!agrupadoPorAlbum[album]) {
-        agrupadoPorAlbum[album] = [];
+      if (!agrupacionPorAlbum[album]) {
+        agrupacionPorAlbum[album] = [];
       }
-      agrupadoPorAlbum[album].push(cancion);
+      agrupacionPorAlbum[album].push(cancion);
     }
 
-    // console.log(agrupadoPorAlbum);
-    res.json(agrupadoPorAlbum);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Error al leer directorio o metadatos" });
+    respuesta.json(agrupacionPorAlbum);
+  } catch (error) {
+    console.error(error);
+    respuesta
+      .status(500)
+      .json({ error: "Error al leer directorio o metadatos" });
   }
 });
 
-app.listen(puerto, () => {
+aplicacion.listen(puerto, () => {
   console.log(`Servidor activo en http://localhost:${puerto}`);
 });
