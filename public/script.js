@@ -1,18 +1,18 @@
 const obtenerCancionesDelServidor = async () => {
   try {
-    const response = await fetch("http://localhost:5500/archivos", {
+    const respuesta = await fetch("http://localhost:5500/archivos", {
       method: "GET",
       headers: { "Content-Type": "application/json" },
     });
-    if (!response.ok) throw new Error("Error en la solicitud HTTP");
-    const data = await response.json();
+    if (!respuesta.ok) throw new Error("Error en la solicitud HTTP");
+    const datos = await respuesta.json();
     const canciones = [];
-    for (const album in data) {
-      if (!data.hasOwnProperty(album)) continue;
-      data[album].forEach((archivo) => {
+    for (const album in datos) {
+      if (!datos.hasOwnProperty(album)) continue;
+      datos[album].forEach((archivo) => {
         const nombreLimpio = archivo?.nombre
-          .replace(/\.[^/.]+$/, "")
-          .replace(/^\d+\s*-\s*/, "");
+          .replace(/\.[^/.]+$/, "") // Elimina la extensión
+          .replace(/^\d+\s*-\s*/, ""); // Elimina el número inicial y guión
         const partes = nombreLimpio.split(" - ");
         const artista = partes.length > 1 ? partes[0].trim() : "Desconocido";
         const titulo = partes.length > 1 ? partes[1].trim() : partes[0].trim();
@@ -43,97 +43,6 @@ const cancionesBlurryfaceEstatico = [
     ruta: "/canciones/twenty one pilots - Doubt.mp3",
     imagen: "/imagenes/twenty one pilots - Doubt.png",
   },
-  {
-    numero: 4,
-    nombre: "Fairly Local",
-    artista: "Twenty One Pilots",
-    ruta: "/canciones/twenty one pilots - Fairly Local.mp3",
-    imagen: "/imagenes/twenty one pilots - Fairly Local.png",
-  },
-  {
-    numero: 14,
-    nombre: "Goner",
-    artista: "Twenty One Pilots",
-    ruta: "/canciones/twenty one pilots - Goner.mp3",
-    imagen: "/imagenes/twenty one pilots - Goner.png",
-  },
-  {
-    numero: 1,
-    nombre: "Heavydirtysoul",
-    artista: "Twenty One Pilots",
-    ruta: "/canciones/twenty one pilots - Heavydirtysoul.mp3",
-    imagen: "/imagenes/twenty one pilots - Heavydirtysoul.png",
-  },
-  {
-    numero: 12,
-    nombre: "Hometown",
-    artista: "Twenty One Pilots",
-    ruta: "/canciones/twenty one pilots - Hometown.mp3",
-    imagen: "/imagenes/twenty one pilots - Hometown.png",
-  },
-  {
-    numero: 6,
-    nombre: "Lane Boy",
-    artista: "Twenty One Pilots",
-    ruta: "/canciones/twenty one pilots - Lane Boy.mp3",
-    imagen: "/imagenes/twenty one pilots - Lane Boy.png",
-  },
-  {
-    numero: 11,
-    nombre: "Message Man",
-    artista: "Twenty One Pilots",
-    ruta: "/canciones/twenty one pilots - Message Man.mp3",
-    imagen: "/imagenes/twenty one pilots - Message Man.png",
-  },
-  {
-    numero: 13,
-    nombre: "Not Today",
-    artista: "Twenty One Pilots",
-    ruta: "/canciones/twenty one pilots - Not Today.mp3",
-    imagen: "/imagenes/twenty one pilots - Not Today.png",
-  },
-  {
-    numero: 9,
-    nombre: "Polarize",
-    artista: "Twenty One Pilots",
-    ruta: "/canciones/twenty one pilots - Polarize.mp3",
-    imagen: "/imagenes/twenty one pilots - Polarize.png",
-  },
-  {
-    numero: 3,
-    nombre: "Ride",
-    artista: "Twenty One Pilots",
-    ruta: "/canciones/twenty one pilots - Ride.mp3",
-    imagen: "/imagenes/twenty one pilots - Ride.png",
-  },
-  {
-    numero: 2,
-    nombre: "Stressed Out",
-    artista: "Twenty One Pilots",
-    ruta: "/canciones/twenty one pilots - Stressed Out.mp3",
-    imagen: "/imagenes/twenty one pilots - Stressed Out.png",
-  },
-  {
-    numero: 5,
-    nombre: "Tear in My Heart",
-    artista: "Twenty One Pilots",
-    ruta: "/canciones/twenty one pilots - Tear in My Heart.mp3",
-    imagen: "/imagenes/twenty one pilots - Tear in My Heart.png",
-  },
-  {
-    numero: 7,
-    nombre: "The Judge",
-    artista: "Twenty One Pilots",
-    ruta: "/canciones/twenty one pilots - The Judge.mp3",
-    imagen: "/imagenes/twenty one pilots - The Judge.png",
-  },
-  {
-    numero: 10,
-    nombre: "We Don't Believe What's on TV",
-    artista: "Twenty One Pilots",
-    ruta: "/canciones/twenty one pilots - We Don't Believe What's on TV.mp3",
-    imagen: "/imagenes/twenty one pilots - We Don't Believe What's on TV.png",
-  },
 ];
 
 const cancionesBlurryface = (await obtenerCancionesDelServidor())?.length
@@ -143,8 +52,8 @@ const cancionesBlurryface = (await obtenerCancionesDelServidor())?.length
 cancionesBlurryface.sort((a, b) => a.numero - b.numero);
 cancionesBlurryface.sort((a, b) => a.album.localeCompare(b.album));
 
-const indexMap = new Map();
-cancionesBlurryface.forEach((c, idx) => indexMap.set(c.ruta, idx));
+const mapaIndice = new Map();
+cancionesBlurryface.forEach((c, idx) => mapaIndice.set(c.ruta, idx));
 
 const clasesLaterales = [
   "lateral-izquierdo",
@@ -161,7 +70,7 @@ const formatearTiempo = (s) =>
   `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(
     Math.floor(s % 60)
   ).padStart(2, "0")}`;
-const clearButtonColor = (btn) => {
+const limpiarColorBoton = (btn) => {
   btn.style.background = "";
   btn.style.color = "";
   btn.style.boxShadow = "";
@@ -189,7 +98,7 @@ const resetearEstado = (excluirIndice = null) => {
   document.querySelectorAll(".tarjeta-envoltura").forEach((envoltura) => {
     const boton = envoltura.querySelector("button");
     const idx = Number(boton.dataset.index);
-    if (idx !== excluirIndice) clearButtonColor(boton);
+    if (idx !== excluirIndice) limpiarColorBoton(boton);
     boton.style.transform = "";
     const audio = envoltura.querySelector("audio");
     const duracionElem = envoltura.querySelector(".duracion");
@@ -233,7 +142,7 @@ const activarAudio = (
 ) => {
   const duracionTotal = formatearTiempo(audio.duration || 0);
   const actualizarProgreso = () => {
-    if (audio.isDragging) return;
+    if (audio.isArrastrando) return;
     const actual = formatearTiempo(audio.currentTime);
     duracionElem.textContent = `${actual} / ${duracionTotal}`;
     overlay.style.background = `linear-gradient(to right, #23055288 ${
@@ -302,18 +211,18 @@ const crearTarjeta = (cancion, indiceGlobal) => {
   miniatura.dataset.index = indiceGlobal;
   const imagen = document.createElement("img");
   imagen.src = cancion?.imagen || "/Blurryface.png";
-  imagen.alt = "clip thumbnail";
+  imagen.alt = "miniatura de pista";
   imagen.crossOrigin = "Anonymous";
   miniatura.appendChild(imagen);
   imagen.onload = async () => {
     try {
-      const colorResp = await fetch(
+      const respuestaColor = await fetch(
         `http://localhost:5500/colorImagen/${cancion?.imagen?.replace(
           /^\//,
           ""
         )}`
       );
-      const color = await colorResp.json();
+      const color = await respuestaColor.json();
       const [r, g, b] = color?.color;
       tarjetaEnvoltura
         .querySelectorAll(
@@ -353,10 +262,10 @@ const crearTarjeta = (cancion, indiceGlobal) => {
   enlace.appendChild(miniatura);
   tarjeta.appendChild(enlace);
   const boton = document.createElement("button");
-  const safeName = (cancion.nombre || "")
+  const nombreSeguro = (cancion.nombre || "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/gi, "_");
-  boton.id = `song_${indiceGlobal}_${safeName}`;
+  boton.id = `cancion_${indiceGlobal}_${nombreSeguro}`;
   boton.dataset.index = indiceGlobal;
   boton.dataset.name = cancion.nombre || "—";
   const audio = document.createElement("audio");
@@ -404,9 +313,9 @@ const crearTarjeta = (cancion, indiceGlobal) => {
   seccionTitulo.appendChild(h1Overlay);
   overlay.append(seccionTitulo, tiempo, duracion);
   tarjetaEnvoltura.style.position = "relative";
-  let isDragging = false,
-    dragStartX = 0,
-    moved = false;
+  let arrastrando = false,
+    inicioArrastreX = 0,
+    movido = false;
   const calcularProgreso = (evt, barra, audioEl) => {
     const rect = barra.getBoundingClientRect();
     const offsetX = evt.clientX - rect.left;
@@ -417,21 +326,22 @@ const crearTarjeta = (cancion, indiceGlobal) => {
       (t / audioEl.duration) * 100 || 0
     }%, transparent ${(t / audioEl.duration) * 100 || 0}%)`);
   overlay.addEventListener("mousedown", (e) => {
-    dragStartX = e.clientX;
-    moved = false;
-    isDragging = true;
-    audio.isDragging = true;
+    if (e.button !== 0) return;
+    inicioArrastreX = e.clientX;
+    movido = false;
+    arrastrando = true;
+    audio.isArrastrando = true;
   });
   document.addEventListener("mousemove", (e) => {
-    if (!isDragging) return;
-    if (Math.abs(e.clientX - dragStartX) > 5) moved = true;
-    if (moved) {
+    if (!arrastrando) return;
+    if (Math.abs(e.clientX - inicioArrastreX) > 5) movido = true;
+    if (movido) {
       actualizarOverlay(calcularProgreso(e, overlay, audio), audio, overlay);
     }
   });
   document.addEventListener("mouseup", (e) => {
-    if (!isDragging) return;
-    if (!moved) {
+    if (!arrastrando) return;
+    if (!movido) {
       if (audio.paused) {
         actualizarTituloYFavicon(cancionesBlurryface[indiceGlobal]);
         boton.click();
@@ -447,26 +357,26 @@ const crearTarjeta = (cancion, indiceGlobal) => {
       audio.currentTime = calcularProgreso(e, overlay, audio);
       actualizarOverlay(audio.currentTime, audio, overlay);
     }
-    isDragging = false;
-    audio.isDragging = false;
+    arrastrando = false;
+    audio.isArrastrando = false;
   });
   overlay.addEventListener("touchstart", (e) => {
     const t = e.touches[0];
-    dragStartX = t.clientX;
-    moved = false;
-    isDragging = true;
-    audio.isDragging = true;
+    inicioArrastreX = t.clientX;
+    movido = false;
+    arrastrando = true;
+    audio.isArrastrando = true;
   });
   overlay.addEventListener("touchmove", (e) => {
-    if (!isDragging) return;
+    if (!arrastrando) return;
     const t = e.touches[0];
-    if (Math.abs(t.clientX - dragStartX) > 5) moved = true;
-    if (moved)
+    if (Math.abs(t.clientX - inicioArrastreX) > 5) movido = true;
+    if (movido)
       actualizarOverlay(calcularProgreso(t, overlay, audio), audio, overlay);
   });
   overlay.addEventListener("touchend", (e) => {
-    if (!isDragging) return;
-    if (!moved) {
+    if (!arrastrando) return;
+    if (!movido) {
       if (audio.paused) boton.click();
       else audio.pause();
     } else {
@@ -474,8 +384,8 @@ const crearTarjeta = (cancion, indiceGlobal) => {
       audio.currentTime = calcularProgreso(t, overlay, audio);
       actualizarOverlay(audio.currentTime, audio, overlay);
     }
-    isDragging = false;
-    audio.isDragging = false;
+    arrastrando = false;
+    audio.isArrastrando = false;
   });
   tarjetaEnvoltura.append(boton, audio, tarjeta, overlay);
   return { tarjetaEnvoltura, boton, audio, duracion, tarjeta, overlay };
@@ -501,12 +411,13 @@ for (const album in cancionesPorAlbum) {
   seccionPrincipal.classList.add("seccionPrincipal");
   cancionesPorAlbum[album].forEach((cancion) => {
     const indiceGlobal =
-      indexMap.get(cancion.ruta) ??
+      mapaIndice.get(cancion.ruta) ??
       cancionesBlurryface.findIndex((c) => c.ruta === cancion.ruta);
     const { tarjetaEnvoltura, boton, audio, duracion, tarjeta, overlay } =
       crearTarjeta(cancion, indiceGlobal);
     seccionPrincipal.appendChild(tarjetaEnvoltura);
-    boton.addEventListener("click", () => {
+    boton.addEventListener("click", (e) => {
+      if (e.button !== 0) return;
       if (audio.paused) {
         document.querySelectorAll("audio").forEach((a) => {
           if (a !== audio) {
@@ -535,7 +446,7 @@ for (const album in cancionesPorAlbum) {
       overlay.querySelector("h1").textContent = `▶️ ${
         boton.dataset.name || "—"
       }`;
-      clearButtonColor(boton);
+      limpiarColorBoton(boton);
       const albumActual = cancionesBlurryface[indiceActual].album;
       const cancionesDelAlbum = cancionesPorAlbum[albumActual];
       const idxEnAlbum = cancionesDelAlbum.findIndex(
@@ -544,7 +455,7 @@ for (const album in cancionesPorAlbum) {
       const siguienteIdxEnAlbum = (idxEnAlbum + 1) % cancionesDelAlbum.length;
       if (siguienteIdxEnAlbum !== 0) {
         const siguienteCancion = cancionesDelAlbum[siguienteIdxEnAlbum];
-        const siguienteIndiceGlobal = indexMap.get(siguienteCancion.ruta);
+        const siguienteIndiceGlobal = mapaIndice.get(siguienteCancion.ruta);
         if (typeof siguienteIndiceGlobal === "number") {
           const siguienteBoton = document.querySelector(
             `button[data-index="${siguienteIndiceGlobal}"]`
@@ -577,7 +488,7 @@ for (const album in cancionesPorAlbum) {
         const cancionesSiguienteAlbum =
           cancionesPorAlbum[albums[idxSiguienteAlbum]];
         const siguienteCancionAlbum = cancionesSiguienteAlbum[0];
-        const siguienteIndiceGlobalAlbum = indexMap.get(
+        const siguienteIndiceGlobalAlbum = mapaIndice.get(
           siguienteCancionAlbum.ruta
         );
         actualizarTituloYFavicon(

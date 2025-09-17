@@ -253,7 +253,8 @@ h2 {
 h2 {
   font-size: 20px;
   display: inline-block;
-  justify-content: space-between;
+  user-select: auto;
+  pointer-events: initial;
   background: #000000;
   box-sizing: border-box;
   padding: 1rem;
