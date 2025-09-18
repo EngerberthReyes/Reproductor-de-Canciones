@@ -21,6 +21,7 @@ html {
 
 html,
 body {
+  font-family: "Google Sans Code Medium", sans-serif;
   min-height: 100vh;
   height: 100%;
   color: #eeeeee;
@@ -42,24 +43,52 @@ button {
   background-color: transparent;
   transition: transform 100ms ease;
 }
-
 .subirArchivo {
   display: flex;
   box-sizing: border-box;
+  position: fixed;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
+  bottom: 1rem;
+  right: 1rem;
+  z-index: 200;
+  background-color: transparent;
+  cursor: pointer;
+  width: 102px;
+  border: 2px solid #eeeeee;
+  background-color: rgba(23, 23, 23, 0.37);
+
+  height: 60px;
+  padding: 0.5rem;
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.subirArchivo:hover {
+  background-color: rgba(23, 23, 23, 0.877);
+  width: 32%;
 }
 
 #dropzone {
-  width: 100%;
-  height: 100%;
-  border: 2px dashed #eeeeee;
-  border-radius: 10px;
+  flex: 1;
+  cursor: pointer;
+  padding: 1rem;
   text-align: center;
-  line-height: 150px;
+  line-height: normal;
   color: #eeeeee;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  transition: transform 0.1s ease, box-shadow 0.1s ease,
+    background-color 0.1s ease;
 }
+
+#dropzone:active {
+  transform: scale(0.98);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
 #dropzone.over {
   border-color: #4aae9b;
   color: #4aae9b;
@@ -67,7 +96,6 @@ button {
 
 .titulo,
 h2 {
-  font-family: "Google Sans Code Medium", sans-serif;
   user-select: none;
   font-size: 16px;
   font-weight: bold;

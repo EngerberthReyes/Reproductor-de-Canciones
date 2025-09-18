@@ -1,13 +1,11 @@
-// Crear elemento draggable
+// Suponiendo que ya tienes creados:
 const seccionArchivo = document.createElement("section");
 seccionArchivo.classList.add("subirArchivo");
 
-// Crear dropzone
 const dropzone = document.createElement("section");
 dropzone.id = "dropzone";
-dropzone.textContent = "Suelta aquí";
+dropzone.textContent = "Suelte un archivo de audio aquí o haz clic";
 
-// Crear input archivo
 const fileInput = document.createElement("input");
 fileInput.type = "file";
 fileInput.id = "fileInput";
@@ -16,8 +14,10 @@ fileInput.accept = "audio/*";
 
 document.body.appendChild(seccionArchivo);
 seccionArchivo.appendChild(dropzone);
-document.body.appendChild(document.createElement("br"));
-document.body.appendChild(fileInput);
+
+dropzone.addEventListener("click", () => {
+  fileInput.click();
+});
 
 // Eventos dropzone
 dropzone.addEventListener("dragover", (e) => {
