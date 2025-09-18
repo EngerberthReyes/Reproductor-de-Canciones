@@ -24,6 +24,7 @@
     "colorthief": "^2.6.0",
     "cors": "^2.8.5",
     "express": "^5.1.0",
+    "multer": "^2.0.2",
     "music-metadata": "^11.8.3",
     "nodemon": "^3.1.10",
     "npm-check": "^6.0.1",

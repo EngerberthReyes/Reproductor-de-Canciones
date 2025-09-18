@@ -1,3 +1,97 @@
+// Crear elemento draggable
+const seccionArchivo = document.createElement("section");
+
+// Crear dropzone
+const dropzone = document.createElement("div");
+dropzone.id = "dropzone";
+dropzone.textContent = "Suelta aquí";
+
+// Crear input archivo
+const fileInput = document.createElement("input");
+fileInput.type = "file";
+fileInput.id = "fileInput";
+fileInput.multiple = true;
+fileInput.accept = "audio/*";
+
+document.body.appendChild(seccionArchivo);
+seccionArchivo.appendChild(dropzone);
+document.body.appendChild(document.createElement("br"));
+document.body.appendChild(fileInput);
+
+// Eventos dropzone
+dropzone.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  dropzone.classList.add("over");
+  e.dataTransfer.dropEffect = "copy";
+});
+
+dropzone.addEventListener("dragleave", () => {
+  dropzone.classList.remove("over");
+});
+
+dropzone.addEventListener("drop", (e) => {
+  e.preventDefault();
+  dropzone.classList.remove("over");
+
+  const files = e.dataTransfer.files;
+  let audioFiles = [];
+
+  for (let i = 0; i < files.length; i++) {
+    if (files[i].type.startsWith("audio/")) {
+      audioFiles.push(files[i]);
+    }
+  }
+
+  if (audioFiles.length > 0) {
+    dropzone.textContent =
+      "Archivos de audio recibidos: " +
+      audioFiles.map((f) => f.name).join(", ");
+    enviarArchivos(audioFiles);
+  } else {
+    dropzone.textContent = "Solo se permiten archivos de audio en esta zona.";
+  }
+});
+
+// Evento cambio en input
+fileInput.addEventListener("change", () => {
+  let audioFiles = Array.from(fileInput.files).filter((f) =>
+    f.type.startsWith("audio/")
+  );
+  if (audioFiles.length > 0) {
+    alert(
+      "Archivos de audio seleccionados: " +
+        audioFiles.map((f) => f.name).join(", ")
+    );
+    enviarArchivos(audioFiles);
+  } else {
+    alert("Solo se permiten archivos de audio.");
+    fileInput.value = "";
+  }
+});
+function enviarArchivos(files) {
+  const formData = new FormData();
+  files.forEach((file) => {
+    formData.append("archivosAudio", file); // <-- Aquí
+  });
+
+  fetch("http://localhost:5500/subirAudios", {
+    method: "POST",
+    body: formData,
+  })
+    .then((response) => {
+      if (!response.ok) throw new Error("Error al enviar archivos");
+      return response.text();
+    })
+    .then((data) => {
+      console.log("Respuesta del servidor:", data);
+      alert("Archivos enviados correctamente");
+    })
+    .catch((error) => {
+      console.error("Error:", error);
+      alert("Error al enviar archivos");
+    });
+}
+
 const obtenerCancionesDelServidor = async () => {
   try {
     const respuesta = await fetch("http://localhost:5500/archivos", {

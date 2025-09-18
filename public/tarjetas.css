@@ -43,6 +43,30 @@ button {
   transition: transform 100ms ease;
 }
 
+#draggable {
+  width: 100px;
+  height: 100px;
+  background-color: #4aae9b;
+  color: white;
+  line-height: 100px;
+  text-align: center;
+  cursor: move;
+  margin-bottom: 20px;
+}
+#dropzone {
+  width: 300px;
+  height: 150px;
+  border: 2px dashed #666;
+  border-radius: 10px;
+  text-align: center;
+  line-height: 150px;
+  color: #666;
+}
+#dropzone.over {
+  border-color: #4aae9b;
+  color: #4aae9b;
+}
+
 .titulo,
 h2 {
   font-family: "Google Sans Code Medium", sans-serif;
