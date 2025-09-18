@@ -18,7 +18,7 @@ const obtenerCancionesDelServidor = async () => {
         const titulo = partes.length > 1 ? partes[1].trim() : partes[0].trim();
         canciones.push({
           numero: archivo?.numero,
-          artista,
+          artista: archivo?.artista,
           nombre: titulo,
           anio: archivo?.anio,
           ruta: archivo?.ruta,
