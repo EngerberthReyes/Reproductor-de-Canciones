@@ -58,13 +58,12 @@ button {
   width: 102px;
   border: 2px solid #eeeeee;
   background-color: rgba(23, 23, 23, 0.37);
-
   height: 60px;
-  padding: 0.5rem;
   transition: width 0.3s ease, background-color 0.3s ease;
 }
 
 .subirArchivo:hover {
+  padding: 0.5rem;
   background-color: rgba(23, 23, 23, 0.877);
   width: 32%;
 }
