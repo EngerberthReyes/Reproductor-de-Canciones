@@ -1,8 +1,9 @@
 // Crear elemento draggable
 const seccionArchivo = document.createElement("section");
+seccionArchivo.classList.add("subirArchivo");
 
 // Crear dropzone
-const dropzone = document.createElement("div");
+const dropzone = document.createElement("section");
 dropzone.id = "dropzone";
 dropzone.textContent = "Suelta aquí";
 
@@ -269,6 +270,9 @@ const activarAudio = (
   const lateralSuperior = envoltura.querySelector(".lateral-superior");
   if (lateralSuperior)
     lateralSuperior.style.transform = "translateY(-0.4rem) scale(1)";
+  const lateralDerecho = envoltura.querySelector(".lateral-derecho");
+  if (lateralDerecho)
+    lateralDerecho.style.transform = "translateX(0.4rem) scale(1)";
   if (esquinaSup) esquinaSup.style.transform = "translateY(-0.4rem) scale(1)";
   if (esquinaInf) esquinaInf.style.transform = "translateX(0.4rem) scale(1)";
   overlay.style.transform = "translate3d(6px, -6px, 0px)";
