@@ -519,7 +519,6 @@ const crearTarjeta = (cancion, indiceGlobal) => {
   return { tarjetaEnvoltura, boton, audio, duracion, tarjeta, overlay };
 };
 
-// Función para agrupar canciones por álbum
 const agruparPorAlbum = (canciones) =>
   canciones.reduce((acc, c) => {
     if (!acc[c.album]) acc[c.album] = [];
@@ -527,7 +526,6 @@ const agruparPorAlbum = (canciones) =>
     return acc;
   }, {});
 
-// Función para renderizar todas las canciones en la UI
 const renderizarCanciones = (canciones) => {
   cancionesBlurryface.length = 0;
   cancionesBlurryface.push(...canciones);
