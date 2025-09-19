@@ -1,6 +1,14 @@
 const seccionArchivo = document.createElement("section");
 seccionArchivo.classList.add("subirArchivo");
 
+const maxLength = 50;
+function truncarNombre(nombre) {
+  if (!nombre) return "—";
+  return nombre.length > maxLength
+    ? nombre.slice(0, maxLength - 3) + "..."
+    : nombre;
+}
+
 const dropzone = document.createElement("section");
 dropzone.id = "dropzone";
 dropzone.textContent = "Suelte un archivo de audio aquí o haz clic";
@@ -14,7 +22,6 @@ fileInput.accept = "audio/*";
 document.body.appendChild(seccionArchivo);
 seccionArchivo.appendChild(dropzone);
 
-// Obtener canciones desde servidor
 const obtenerCancionesDelServidor = async () => {
   try {
     const respuesta = await fetch("http://localhost:5500/archivos", {
@@ -34,7 +41,7 @@ const obtenerCancionesDelServidor = async () => {
         const artista = partes.length > 1 ? partes[0].trim() : "Desconocido";
         const titulo = partes.length > 1 ? partes[1].trim() : partes[0].trim();
         canciones.push({
-          numero: archivo?.numero,
+          numero: truncarNombre(archivo?.numero),
           artista: archivo?.artista,
           nombre: titulo,
           anio: archivo?.anio,
@@ -52,7 +59,6 @@ const obtenerCancionesDelServidor = async () => {
   }
 };
 
-// Eventos dropzone y file input para seleccionar audio
 dropzone.addEventListener("click", () => {
   fileInput.click();
 });
@@ -120,7 +126,6 @@ fileInput.addEventListener("change", () => {
   }
 });
 
-// Enviar archivos y actualizar automáticamente la UI
 async function enviarArchivos(files) {
   const formData = new FormData();
   files.forEach((file) => {
@@ -147,7 +152,6 @@ async function enviarArchivos(files) {
   return cancionesActualizadas;
 }
 
-// Variables globales auxiliares para canciones y estado
 const cancionesBlurryfaceEstatico = [
   {
     numero: 8,
@@ -172,14 +176,6 @@ const clasesLaterales = [
 
 const titulos = ["titulo", "tiempo", "duracion"];
 let indiceActual = null;
-
-const maxLength = 50;
-function truncarNombre(nombre) {
-  if (!nombre) return "—";
-  return nombre.length > maxLength
-    ? nombre.slice(0, maxLength - 3) + "..."
-    : nombre;
-}
 
 const formatearTiempo = (s) =>
   `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(
@@ -224,7 +220,9 @@ const resetearEstado = (excluirIndice = null) => {
       audio.pause();
       if (idx !== excluirIndice) {
         overlay.querySelector("h1").textContent =
-          boton.dataset.name || cancionesBlurryface[idx]?.nombre || "—";
+          truncarNombre(boton.dataset.name) ||
+          truncarNombre(cancionesBlurryface[idx]?.nombre) ||
+          "—";
         audio.currentTime = 0;
       }
       if (audio._timeUpdateFunc) {
