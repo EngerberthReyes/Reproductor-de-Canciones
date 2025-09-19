@@ -9,18 +9,37 @@ function truncarNombre(nombre) {
     : nombre;
 }
 
-const dropzone = document.createElement("section");
-dropzone.id = "dropzone";
-dropzone.textContent = "Suelte un archivo de audio aquí o haz clic";
+const zonaDroppeable = document.createElement("section");
+zonaDroppeable.classList.add("zonaDroppeable");
+zonaDroppeable.textContent = "Suelte un archivo de audio aquí o haz clic";
 
-const fileInput = document.createElement("input");
-fileInput.type = "file";
-fileInput.id = "fileInput";
-fileInput.multiple = true;
-fileInput.accept = "audio/*";
+const archivoInput = document.createElement("input");
+archivoInput.type = "file";
+archivoInput.id = "archivoInput";
+archivoInput.multiple = true;
+archivoInput.accept = "audio/*";
+
+const flechaArriba = document.createElement("section");
+flechaArriba.classList.add("flechaArriba");
+flechaArriba.textContent = "↑";
+window.addEventListener("scroll", () => {
+  const scrollY = window.scrollY || window.pageYOffset;
+  if (scrollY > 600) {
+    seccionArchivo.style.right = "6rem";
+    flechaArriba.style.display = "flex";
+  } else {
+    seccionArchivo.style.right = "1rem";
+    flechaArriba.style.display = "none";
+  }
+});
+
+flechaArriba.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
 
 document.body.appendChild(seccionArchivo);
-seccionArchivo.appendChild(dropzone);
+document.body.appendChild(flechaArriba);
+seccionArchivo.appendChild(zonaDroppeable);
 
 const obtenerCancionesDelServidor = async () => {
   try {
@@ -59,76 +78,78 @@ const obtenerCancionesDelServidor = async () => {
   }
 };
 
-dropzone.addEventListener("click", () => {
-  fileInput.click();
+zonaDroppeable.addEventListener("click", () => {
+  archivoInput.click();
 });
 
-dropzone.addEventListener("dragover", (e) => {
+zonaDroppeable.addEventListener("dragover", (e) => {
   e.preventDefault();
-  dropzone.classList.add("over");
+  zonaDroppeable.classList.add("over");
   seccionArchivo.style.width = "auto";
   seccionArchivo.style.backgroundColor = "rgba(23, 23, 23, 0.86)";
   e.dataTransfer.dropEffect = "copy";
 });
 
-dropzone.addEventListener("dragleave", () => {
-  dropzone.classList.remove("over");
+zonaDroppeable.addEventListener("dragleave", () => {
+  zonaDroppeable.classList.remove("over");
 });
 
-dropzone.addEventListener("drop", (e) => {
+zonaDroppeable.addEventListener("drop", (e) => {
   e.preventDefault();
-  dropzone.classList.remove("over");
+  zonaDroppeable.classList.remove("over");
 
-  const files = e.dataTransfer.files;
-  let audioFiles = [];
+  const archivos = e.dataTransfer.files;
+  let archivosAudio = [];
 
-  for (let i = 0; i < files.length; i++) {
-    if (files[i].type.startsWith("audio/")) {
-      audioFiles.push(files[i]);
+  for (let i = 0; i < archivos.length; i++) {
+    if (archivos[i].type.startsWith("audio/")) {
+      archivosAudio.push(archivos[i]);
     }
   }
 
-  if (audioFiles.length > 0) {
-    dropzone.textContent =
+  if (archivosAudio.length > 0) {
+    zonaDroppeable.textContent =
       "Archivos de audio recibidos: " +
-      audioFiles.map((f) => f.name).join(", ");
+      archivosAudio.map((f) => f.name).join(", ");
     seccionArchivo.style.width = "auto";
     seccionArchivo.style.backgroundColor = "rgba(23, 23, 23, 0.86)";
     setTimeout(() => {
       seccionArchivo.style.width = "";
-      dropzone.textContent = "Suelte un archivo de audio aquí o haz clic";
+      zonaDroppeable.textContent = "Suelte un archivo de audio aquí o haz clic";
     }, 5000);
-    enviarArchivos(audioFiles);
+    enviarArchivos(archivosAudio);
   } else {
-    dropzone.textContent = "Solo se permiten archivos de audio en esta zona.";
+    zonaDroppeable.textContent =
+      "Solo se permiten archivos de audio en esta zona.";
   }
 });
 
-fileInput.addEventListener("change", () => {
-  let audioFiles = Array.from(fileInput.files).filter((f) =>
+archivoInput.addEventListener("change", () => {
+  let archivosAudio = Array.from(archivoInput.files).filter((f) =>
     f.type.startsWith("audio/")
   );
-  if (audioFiles.length > 0) {
-    dropzone.textContent =
+
+  if (archivosAudio.length > 0) {
+    zonaDroppeable.textContent =
       "Archivos de audio recibidos: " +
-      audioFiles.map((f) => f.name).join(", ");
+      archivosAudio.map((f) => f.name).join(", ");
     seccionArchivo.style.width = "auto";
     seccionArchivo.style.backgroundColor = "rgba(23, 23, 23, 0.37)";
     setTimeout(() => {
       seccionArchivo.style.width = "";
-      dropzone.textContent = "Suelte un archivo de audio aquí o haz clic";
+      zonaDroppeable.textContent = "Suelte un archivo de audio aquí o haz clic";
     }, 5000);
 
-    enviarArchivos(audioFiles);
+    enviarArchivos(archivosAudio);
   } else {
     alert("Solo se permiten archivos de audio.");
-    fileInput.value = "";
+    archivoInput.value = "";
   }
 });
 
-async function enviarArchivos(files) {
+async function enviarArchivos(archivos) {
   const formData = new FormData();
-  files.forEach((file) => {
+  archivos.forEach((file) => {
     formData.append("archivosAudio", file);
   });
 
