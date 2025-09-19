@@ -1,4 +1,3 @@
-// Suponiendo que ya tienes creados:
 const seccionArchivo = document.createElement("section");
 seccionArchivo.classList.add("subirArchivo");
 
@@ -15,14 +14,54 @@ fileInput.accept = "audio/*";
 document.body.appendChild(seccionArchivo);
 seccionArchivo.appendChild(dropzone);
 
+// Obtener canciones desde servidor
+const obtenerCancionesDelServidor = async () => {
+  try {
+    const respuesta = await fetch("http://localhost:5500/archivos", {
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+    });
+    if (!respuesta.ok) throw new Error("Error en la solicitud HTTP");
+    const datos = await respuesta.json();
+    const canciones = [];
+    for (const album in datos) {
+      if (!datos.hasOwnProperty(album)) continue;
+      datos[album].forEach((archivo) => {
+        const nombreLimpio = archivo?.nombre
+          .replace(/\.[^/.]+$/, "")
+          .replace(/^\d+\s*-\s*/, "");
+        const partes = nombreLimpio.split(" - ");
+        const artista = partes.length > 1 ? partes[0].trim() : "Desconocido";
+        const titulo = partes.length > 1 ? partes[1].trim() : partes[0].trim();
+        canciones.push({
+          numero: archivo?.numero,
+          artista: archivo?.artista,
+          nombre: titulo,
+          anio: archivo?.anio,
+          ruta: archivo?.ruta,
+          url: "#",
+          imagen: archivo?.imagen || "/Blurryface.png",
+          album,
+        });
+      });
+    }
+    return canciones;
+  } catch (error) {
+    console.error("Error:", error);
+    return [];
+  }
+};
+
+// Eventos dropzone y file input para seleccionar audio
 dropzone.addEventListener("click", () => {
   fileInput.click();
 });
 
-// Eventos dropzone
 dropzone.addEventListener("dragover", (e) => {
   e.preventDefault();
   dropzone.classList.add("over");
+  seccionArchivo.style.width = "auto";
+  seccionArchivo.style.backgroundColor = "rgba(23, 23, 23, 0.86)";
   e.dataTransfer.dropEffect = "copy";
 });
 
@@ -47,89 +86,68 @@ dropzone.addEventListener("drop", (e) => {
     dropzone.textContent =
       "Archivos de audio recibidos: " +
       audioFiles.map((f) => f.name).join(", ");
+    seccionArchivo.style.width = "auto";
+    seccionArchivo.style.backgroundColor = "rgba(23, 23, 23, 0.86)";
+    setTimeout(() => {
+      seccionArchivo.style.width = "";
+      dropzone.textContent = "Suelte un archivo de audio aquí o haz clic";
+    }, 5000);
     enviarArchivos(audioFiles);
   } else {
     dropzone.textContent = "Solo se permiten archivos de audio en esta zona.";
   }
 });
 
-// Evento cambio en input
 fileInput.addEventListener("change", () => {
   let audioFiles = Array.from(fileInput.files).filter((f) =>
     f.type.startsWith("audio/")
   );
   if (audioFiles.length > 0) {
-    alert(
-      "Archivos de audio seleccionados: " +
-        audioFiles.map((f) => f.name).join(", ")
-    );
+    dropzone.textContent =
+      "Archivos de audio recibidos: " +
+      audioFiles.map((f) => f.name).join(", ");
+    seccionArchivo.style.width = "auto";
+    seccionArchivo.style.backgroundColor = "rgba(23, 23, 23, 0.37)";
+    setTimeout(() => {
+      seccionArchivo.style.width = "";
+      dropzone.textContent = "Suelte un archivo de audio aquí o haz clic";
+    }, 5000);
+
     enviarArchivos(audioFiles);
   } else {
     alert("Solo se permiten archivos de audio.");
     fileInput.value = "";
   }
 });
-function enviarArchivos(files) {
+
+// Enviar archivos y actualizar automáticamente la UI
+async function enviarArchivos(files) {
   const formData = new FormData();
   files.forEach((file) => {
-    formData.append("archivosAudio", file); // <-- Aquí
+    formData.append("archivosAudio", file);
   });
 
-  fetch("http://localhost:5500/subirAudios", {
-    method: "POST",
-    body: formData,
-  })
-    .then((response) => {
-      if (!response.ok) throw new Error("Error al enviar archivos");
-      return response.text();
-    })
-    .then((data) => {
-      console.log("Respuesta del servidor:", data);
-      alert("Archivos enviados correctamente");
-    })
-    .catch((error) => {
-      console.error("Error:", error);
-      alert("Error al enviar archivos");
-    });
-}
-
-const obtenerCancionesDelServidor = async () => {
   try {
-    const respuesta = await fetch("http://localhost:5500/archivos", {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
+    const response = await fetch("http://localhost:5500/subirAudios", {
+      method: "POST",
+      body: formData,
     });
-    if (!respuesta.ok) throw new Error("Error en la solicitud HTTP");
-    const datos = await respuesta.json();
-    const canciones = [];
-    for (const album in datos) {
-      if (!datos.hasOwnProperty(album)) continue;
-      datos[album].forEach((archivo) => {
-        const nombreLimpio = archivo?.nombre
-          .replace(/\.[^/.]+$/, "") // Elimina la extensión
-          .replace(/^\d+\s*-\s*/, ""); // Elimina el número inicial y guión
-        const partes = nombreLimpio.split(" - ");
-        const artista = partes.length > 1 ? partes[0].trim() : "Desconocido";
-        const titulo = partes.length > 1 ? partes[1].trim() : partes[0].trim();
-        canciones.push({
-          numero: archivo?.numero,
-          artista: archivo?.artista,
-          nombre: titulo,
-          anio: archivo?.anio,
-          ruta: archivo?.ruta,
-          url: "#",
-          imagen: archivo?.imagen || "/Blurryface.png",
-          album,
-        });
-      });
-    }
-    return canciones;
+
+    if (!response.ok) throw new Error("Error al enviar archivos");
+
+    const data = await response.text();
+    console.log("Respuesta del servidor:", data);
   } catch (error) {
     console.error("Error:", error);
-    return [];
+    alert("Error al enviar archivos");
   }
-};
 
+  const cancionesActualizadas = await obtenerCancionesDelServidor();
+  renderizarCanciones(cancionesActualizadas);
+  return cancionesActualizadas;
+}
+
+// Variables globales auxiliares para canciones y estado
 const cancionesBlurryfaceEstatico = [
   {
     numero: 8,
@@ -140,15 +158,8 @@ const cancionesBlurryfaceEstatico = [
   },
 ];
 
-const cancionesBlurryface = (await obtenerCancionesDelServidor())?.length
-  ? await obtenerCancionesDelServidor()
-  : cancionesBlurryfaceEstatico;
-
-cancionesBlurryface.sort((a, b) => a.numero - b.numero);
-cancionesBlurryface.sort((a, b) => a.album.localeCompare(b.album));
-
+const cancionesBlurryface = [];
 const mapaIndice = new Map();
-cancionesBlurryface.forEach((c, idx) => mapaIndice.set(c.ruta, idx));
 
 const clasesLaterales = [
   "lateral-izquierdo",
@@ -158,13 +169,23 @@ const clasesLaterales = [
   "esquina-superior",
   "esquina-inferior",
 ];
+
 const titulos = ["titulo", "tiempo", "duracion"];
 let indiceActual = null;
+
+const maxLength = 50;
+function truncarNombre(nombre) {
+  if (!nombre) return "—";
+  return nombre.length > maxLength
+    ? nombre.slice(0, maxLength - 3) + "..."
+    : nombre;
+}
 
 const formatearTiempo = (s) =>
   `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(
     Math.floor(s % 60)
   ).padStart(2, "0")}`;
+
 const limpiarColorBoton = (btn) => {
   btn.style.background = "";
   btn.style.color = "";
@@ -277,7 +298,9 @@ const activarAudio = (
   if (esquinaInf) esquinaInf.style.transform = "translateX(0.4rem) scale(1)";
   overlay.style.transform = "translate3d(6px, -6px, 0px)";
   h1Overlay.textContent = `⏸️ ${
-    boton.dataset.name || cancionesBlurryface[indiceGlobal].nombre || ""
+    truncarNombre(boton.dataset.name) ||
+    cancionesBlurryface[indiceGlobal].nombre ||
+    ""
   }`;
   audio.play();
   indiceActual = indiceGlobal;
@@ -345,7 +368,7 @@ const crearTarjeta = (cancion, indiceGlobal) => {
           else if (el.classList.contains("esquina-inferior"))
             el.style.borderTop = `0.4rem solid rgb(${r},${g},${b})`;
         });
-      tarjetaEnvoltura.style.background = `linear-gradient(to right, rgba(${r},${g},${b},1) 0%, rgba(${r},${g},${b},0.95) 50%, rgba(${r},${g},${b},0.9) 80%, rgba(0,0,0,1) 100%)`;
+      tarjetaEnvoltura.style.background = `linear-gradient(to right, rgba(${r},${g},${b},1) 0%, rgba(${r},${g},${b},0.95) 50%, rgba(${r},${g},${b},0.9) 80%, rgba(0, 0, 0, 1) 310%)`;
       ["webkitMaskImage", "maskImage"].forEach((prop) => {
         imagen.style[
           prop
@@ -379,6 +402,7 @@ const crearTarjeta = (cancion, indiceGlobal) => {
     if (dur) dur.textContent = `00:00 / ${formatearTiempo(audio.duration)}`;
   });
   const overlay = document.createElement("section");
+  overlay.title = cancion?.nombre;
   overlay.classList.add("overlay");
   overlay.dataset.index = indiceGlobal;
   Object.assign(overlay.style, {
@@ -408,7 +432,10 @@ const crearTarjeta = (cancion, indiceGlobal) => {
   duracion.style.pointerEvents = "none";
   const h1Overlay = Object.assign(document.createElement("h1"), {
     className: "titulo",
-    textContent: cancion?.nombre,
+    textContent:
+      cancion?.nombre.length > 50
+        ? cancion?.nombre.slice(0, 50) + "..."
+        : cancion?.nombre,
   });
   const seccionTitulo = document.createElement("section");
   seccionTitulo.classList.add("seccionTitulo");
@@ -451,9 +478,9 @@ const crearTarjeta = (cancion, indiceGlobal) => {
         audio.pause();
         overlay.style.transform = "";
         seccionTitulo.style.transform = "";
-        overlay.querySelector("h1").textContent = `▶️ ${
-          boton.dataset.name || "—"
-        }`;
+        overlay.querySelector("h1").textContent = `▶️ ${truncarNombre(
+          boton.dataset.name
+        )}`;
         resetearEstado(indiceActual);
       }
     } else {
@@ -494,137 +521,172 @@ const crearTarjeta = (cancion, indiceGlobal) => {
   return { tarjetaEnvoltura, boton, audio, duracion, tarjeta, overlay };
 };
 
+// Función para agrupar canciones por álbum
 const agruparPorAlbum = (canciones) =>
   canciones.reduce((acc, c) => {
     if (!acc[c.album]) acc[c.album] = [];
     acc[c.album].push(c);
     return acc;
   }, {});
-const cancionesPorAlbum = agruparPorAlbum(cancionesBlurryface);
 
-const seccion = document.createElement("section");
-seccion.classList.add("seccion");
-for (const album in cancionesPorAlbum) {
-  const seccionAlbum = document.createElement("section");
-  seccionAlbum.classList.add("album");
-  const tituloAlbum = document.createElement("h2");
-  tituloAlbum.textContent = album;
-  seccionAlbum.appendChild(tituloAlbum);
-  const seccionPrincipal = document.createElement("section");
-  seccionPrincipal.classList.add("seccionPrincipal");
-  cancionesPorAlbum[album].forEach((cancion) => {
-    const indiceGlobal =
-      mapaIndice.get(cancion.ruta) ??
-      cancionesBlurryface.findIndex((c) => c.ruta === cancion.ruta);
-    const { tarjetaEnvoltura, boton, audio, duracion, tarjeta, overlay } =
-      crearTarjeta(cancion, indiceGlobal);
-    seccionPrincipal.appendChild(tarjetaEnvoltura);
-    boton.addEventListener("click", (e) => {
-      if (e.button !== 0) return;
-      if (audio.paused) {
-        document.querySelectorAll("audio").forEach((a) => {
-          if (a !== audio) {
-            a.pause();
-            a.currentTime = 0;
-            if (a._timeUpdateFunc) {
-              a.removeEventListener("timeupdate", a._timeUpdateFunc);
-              a._timeUpdateFunc = null;
+// Función para renderizar todas las canciones en la UI
+const renderizarCanciones = (canciones) => {
+  cancionesBlurryface.length = 0;
+  cancionesBlurryface.push(...canciones);
+
+  cancionesBlurryface.sort((a, b) => a.numero - b.numero);
+  cancionesBlurryface.sort((a, b) => a.album.localeCompare(b.album));
+
+  mapaIndice.clear();
+  cancionesBlurryface.forEach((c, idx) => mapaIndice.set(c.ruta, idx));
+
+  const cancionesPorAlbum = agruparPorAlbum(cancionesBlurryface);
+
+  const seccionExistente = document.querySelector(".seccion");
+  if (seccionExistente) seccionExistente.remove();
+
+  const seccionNueva = document.createElement("section");
+  seccionNueva.classList.add("seccion");
+
+  for (const album in cancionesPorAlbum) {
+    const seccionAlbum = document.createElement("section");
+    seccionAlbum.classList.add("album");
+
+    const tituloAlbum = document.createElement("h2");
+    tituloAlbum.textContent = album;
+    seccionAlbum.appendChild(tituloAlbum);
+
+    const seccionPrincipal = document.createElement("section");
+    seccionPrincipal.classList.add("seccionPrincipal");
+
+    cancionesPorAlbum[album].forEach((cancion) => {
+      const indiceGlobal =
+        mapaIndice.get(cancion.ruta) ??
+        cancionesBlurryface.findIndex((c) => c.ruta === cancion.ruta);
+      const { tarjetaEnvoltura, boton, audio, duracion, tarjeta, overlay } =
+        crearTarjeta(cancion, indiceGlobal);
+
+      seccionPrincipal.appendChild(tarjetaEnvoltura);
+
+      boton.addEventListener("click", (e) => {
+        if (e.button !== 0) return;
+        if (audio.paused) {
+          document.querySelectorAll("audio").forEach((a) => {
+            if (a !== audio) {
+              a.pause();
+              a.currentTime = 0;
+              if (a._timeUpdateFunc) {
+                a.removeEventListener("timeupdate", a._timeUpdateFunc);
+                a._timeUpdateFunc = null;
+              }
+            }
+          });
+          resetearEstado(indiceGlobal);
+          activarAudio(audio, boton, duracion, tarjeta, indiceGlobal, overlay);
+        } else {
+          audio.pause();
+          overlay.querySelector("h1").textContent = `⏸️ ${truncarNombre(
+            boton.dataset.name
+          )}`;
+          overlay.style.background = `linear-gradient(to right, #23055288 ${
+            (audio.currentTime / audio.duration) * 100 || 0
+          }%, transparent ${(audio.currentTime / audio.duration) * 100 || 0}%)`;
+          resetearEstado(indiceActual);
+        }
+      });
+
+      audio.addEventListener("ended", () => {
+        overlay.querySelector("h1").textContent = `▶️ ${truncarNombre(
+          boton.dataset.name
+        )}`;
+        limpiarColorBoton(boton);
+        const albumActual = cancionesBlurryface[indiceActual].album;
+        const cancionesDelAlbum = cancionesPorAlbum[albumActual];
+        const idxEnAlbum = cancionesDelAlbum.findIndex(
+          (c) => c.ruta === cancionesBlurryface[indiceActual].ruta
+        );
+        const siguienteIdxEnAlbum = (idxEnAlbum + 1) % cancionesDelAlbum.length;
+        if (siguienteIdxEnAlbum !== 0) {
+          const siguienteCancion = cancionesDelAlbum[siguienteIdxEnAlbum];
+          const siguienteIndiceGlobal = mapaIndice.get(siguienteCancion.ruta);
+          if (typeof siguienteIndiceGlobal === "number") {
+            const siguienteBoton = document.querySelector(
+              `button[data-index="${siguienteIndiceGlobal}"]`
+            );
+            const siguienteAudio =
+              siguienteBoton?.parentElement.querySelector("audio");
+            actualizarTituloYFavicon(
+              cancionesBlurryface[siguienteIndiceGlobal]
+            );
+            if (siguienteBoton && siguienteAudio) {
+              resetearEstado(siguienteIndiceGlobal);
+              const duracionSig =
+                siguienteBoton.parentElement.querySelector(".duracion");
+              const tarjetaSig =
+                siguienteBoton.parentElement.querySelector(".tarjeta");
+              const overlaySig =
+                siguienteBoton.parentElement.querySelector(".overlay");
+              activarAudio(
+                siguienteAudio,
+                siguienteBoton,
+                duracionSig,
+                tarjetaSig,
+                siguienteIndiceGlobal,
+                overlaySig
+              );
             }
           }
-        });
-        resetearEstado(indiceGlobal);
-        activarAudio(audio, boton, duracion, tarjeta, indiceGlobal, overlay);
-      } else {
-        audio.pause();
-        overlay.querySelector("h1").textContent = `⏸️ ${
-          boton.dataset.name || "—"
-        }`;
-        overlay.style.background = `linear-gradient(to right, #23055288 ${
-          (audio.currentTime / audio.duration) * 100 || 0
-        }%, transparent ${(audio.currentTime / audio.duration) * 100 || 0}%)`;
-        resetearEstado(indiceActual);
-      }
-    });
-    audio.addEventListener("ended", () => {
-      overlay.querySelector("h1").textContent = `▶️ ${
-        boton.dataset.name || "—"
-      }`;
-      limpiarColorBoton(boton);
-      const albumActual = cancionesBlurryface[indiceActual].album;
-      const cancionesDelAlbum = cancionesPorAlbum[albumActual];
-      const idxEnAlbum = cancionesDelAlbum.findIndex(
-        (c) => c.ruta === cancionesBlurryface[indiceActual].ruta
-      );
-      const siguienteIdxEnAlbum = (idxEnAlbum + 1) % cancionesDelAlbum.length;
-      if (siguienteIdxEnAlbum !== 0) {
-        const siguienteCancion = cancionesDelAlbum[siguienteIdxEnAlbum];
-        const siguienteIndiceGlobal = mapaIndice.get(siguienteCancion.ruta);
-        if (typeof siguienteIndiceGlobal === "number") {
-          const siguienteBoton = document.querySelector(
-            `button[data-index="${siguienteIndiceGlobal}"]`
+        } else {
+          const albums = Object.keys(cancionesPorAlbum).sort();
+          const idxAlbumActual = albums.indexOf(albumActual);
+          const idxSiguienteAlbum = (idxAlbumActual + 1) % albums.length;
+          const cancionesSiguienteAlbum =
+            cancionesPorAlbum[albums[idxSiguienteAlbum]];
+          const siguienteCancionAlbum = cancionesSiguienteAlbum[0];
+          const siguienteIndiceGlobalAlbum = mapaIndice.get(
+            siguienteCancionAlbum.ruta
           );
-          const siguienteAudio =
-            siguienteBoton?.parentElement.querySelector("audio");
-          actualizarTituloYFavicon(cancionesBlurryface[siguienteIndiceGlobal]);
-          if (siguienteBoton && siguienteAudio) {
-            resetearEstado(siguienteIndiceGlobal);
-            const duracionSig =
-              siguienteBoton.parentElement.querySelector(".duracion");
-            const tarjetaSig =
-              siguienteBoton.parentElement.querySelector(".tarjeta");
-            const overlaySig =
-              siguienteBoton.parentElement.querySelector(".overlay");
-            activarAudio(
-              siguienteAudio,
-              siguienteBoton,
-              duracionSig,
-              tarjetaSig,
-              siguienteIndiceGlobal,
-              overlaySig
+          actualizarTituloYFavicon(
+            cancionesBlurryface[siguienteIndiceGlobalAlbum]
+          );
+          if (typeof siguienteIndiceGlobalAlbum === "number") {
+            const siguienteBotonAlbum = document.querySelector(
+              `button[data-index="${siguienteIndiceGlobalAlbum}"]`
             );
+            const siguienteAudioAlbum =
+              siguienteBotonAlbum?.parentElement.querySelector("audio");
+            if (siguienteBotonAlbum && siguienteAudioAlbum) {
+              resetearEstado(siguienteIndiceGlobalAlbum);
+              const duracionSig =
+                siguienteBotonAlbum.parentElement.querySelector(".duracion");
+              const tarjetaSig =
+                siguienteBotonAlbum.parentElement.querySelector(".tarjeta");
+              const overlaySig =
+                siguienteBotonAlbum.parentElement.querySelector(".overlay");
+              activarAudio(
+                siguienteAudioAlbum,
+                siguienteBotonAlbum,
+                duracionSig,
+                tarjetaSig,
+                siguienteIndiceGlobalAlbum,
+                overlaySig
+              );
+            }
           }
         }
-      } else {
-        const albums = Object.keys(cancionesPorAlbum).sort();
-        const idxAlbumActual = albums.indexOf(albumActual);
-        const idxSiguienteAlbum = (idxAlbumActual + 1) % albums.length;
-        const cancionesSiguienteAlbum =
-          cancionesPorAlbum[albums[idxSiguienteAlbum]];
-        const siguienteCancionAlbum = cancionesSiguienteAlbum[0];
-        const siguienteIndiceGlobalAlbum = mapaIndice.get(
-          siguienteCancionAlbum.ruta
-        );
-        actualizarTituloYFavicon(
-          cancionesBlurryface[siguienteIndiceGlobalAlbum]
-        );
-        if (typeof siguienteIndiceGlobalAlbum === "number") {
-          const siguienteBotonAlbum = document.querySelector(
-            `button[data-index="${siguienteIndiceGlobalAlbum}"]`
-          );
-          const siguienteAudioAlbum =
-            siguienteBotonAlbum?.parentElement.querySelector("audio");
-          if (siguienteBotonAlbum && siguienteAudioAlbum) {
-            resetearEstado(siguienteIndiceGlobalAlbum);
-            const duracionSig =
-              siguienteBotonAlbum.parentElement.querySelector(".duracion");
-            const tarjetaSig =
-              siguienteBotonAlbum.parentElement.querySelector(".tarjeta");
-            const overlaySig =
-              siguienteBotonAlbum.parentElement.querySelector(".overlay");
-            activarAudio(
-              siguienteAudioAlbum,
-              siguienteBotonAlbum,
-              duracionSig,
-              tarjetaSig,
-              siguienteIndiceGlobalAlbum,
-              overlaySig
-            );
-          }
-        }
-      }
+      });
     });
-  });
-  seccionAlbum.appendChild(seccionPrincipal);
-  seccion.appendChild(seccionAlbum);
-}
-document.body.appendChild(seccion);
+
+    seccionAlbum.appendChild(seccionPrincipal);
+    seccionNueva.appendChild(seccionAlbum);
+  }
+  document.body.appendChild(seccionNueva);
+};
+
+(async () => {
+  const cancionesIniciales = (await obtenerCancionesDelServidor())?.length
+    ? await obtenerCancionesDelServidor()
+    : cancionesBlurryfaceEstatico;
+
+  renderizarCanciones(cancionesIniciales);
+})();

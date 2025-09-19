@@ -42,15 +42,8 @@ button {
   z-index: 2;
   background-color: transparent;
   transition: transform 100ms ease;
-  z-index: 200;
-  background-color: transparent;
-  cursor: pointer;
-  width: 102px;
-  border: 2px solid #eeeeee;
-  background-color: rgba(23, 23, 23, 0.37);
-  height: 60px;
-  transition: width 0.3s ease, background-color 0.3s ease;
 }
+
 .subirArchivo {
   display: flex;
   box-sizing: border-box;
@@ -67,12 +60,12 @@ button {
   background-color: rgba(23, 23, 23, 0.37);
   height: 60px;
   transition: width 0.3s ease, background-color 0.3s ease;
+  interpolate-size: allow-keywords;
 }
 
 .subirArchivo:hover {
-  padding: 0.5rem;
   background-color: rgba(23, 23, 23, 0.877);
-  width: 32%;
+  width: auto;
 }
 
 #dropzone {
@@ -94,11 +87,6 @@ button {
 #dropzone:active {
   transform: scale(0.98);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-}
-
-#dropzone.over {
-  border-color: #4aae9b;
-  color: #4aae9b;
 }
 
 .titulo,
