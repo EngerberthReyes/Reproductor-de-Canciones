@@ -1,6 +1,6 @@
 {
-  "name": "reproductor-de-blurryface",
-  "version": "1.0.0",
+  "name": "reproductor-de-musica",
+  "version": "1.2.0",
   "description": "",
   "main": "lectura.js",
   "scripts": {
