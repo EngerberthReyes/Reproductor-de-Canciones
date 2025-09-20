@@ -1,3 +1,4 @@
+let cancionesOriginales = [];
 const seccionArchivo = document.createElement("section");
 seccionArchivo.classList.add("subirArchivo");
 
@@ -216,8 +217,6 @@ const limpiarColorBoton = (btn) => {
   btn.style.color = "";
   btn.style.boxShadow = "";
 };
-
-let cancionesOriginales = [];
 
 const resetearEstado = (excluirIndice = null) => {
   document
