@@ -325,7 +325,8 @@ h2 {
   transition: transform 100ms ease;
 }
 
-h2 {
+h2,
+.buscador {
   font-size: 20px;
   display: inline-block;
   user-select: auto;
@@ -342,6 +343,27 @@ h2 {
   background: conic-gradient(from -45deg, var(--_g)),
     conic-gradient(from 135deg, var(--_g)) calc(var(--s) / 2) 0, var(--c2);
   background-size: var(--s) var(--s);
+}
+
+.buscador {
+  width: 35%;
+  outline: none;
+  font-family: "Google Sans Code Medium", system-ui;
+  color: #eeeeee;
+}
+
+.contenedor-canciones,
+.no-encontrado {
+  padding: 1rem 0 0 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  flex-wrap: wrap;
+  overflow-y: visible;
+  white-space: normal;
+  word-break: break-word;
 }
 
 .overlay {

@@ -108,9 +108,16 @@ zonaDroppeable.addEventListener("drop", (e) => {
   }
 
   if (archivosAudio.length > 0) {
-    zonaDroppeable.textContent =
-      "Archivos de audio recibidos: " +
-      archivosAudio.map((f) => f.name).join(", ");
+    if (archivosAudio.length === 1) {
+      zonaDroppeable.textContent = "Archivo recibido: " + archivosAudio[0].name;
+    } else if (archivosAudio.length === 2) {
+      zonaDroppeable.textContent =
+        "Archivos recibidos: " + archivosAudio.map((f) => f.name).join(", ");
+    } else if (archivosAudio.length > 2) {
+      zonaDroppeable.textContent = "Se subieron todos los archivos 🎶";
+    } else {
+      zonaDroppeable.textContent = "No se han recibido archivos";
+    }
     seccionArchivo.style.width = "auto";
     seccionArchivo.style.backgroundColor = "rgba(23, 23, 23, 0.86)";
     setTimeout(() => {
@@ -208,6 +215,8 @@ const limpiarColorBoton = (btn) => {
   btn.style.color = "";
   btn.style.boxShadow = "";
 };
+
+let cancionesOriginales = [];
 
 const resetearEstado = (excluirIndice = null) => {
   document
@@ -700,10 +709,71 @@ const renderizarCanciones = (canciones) => {
   document.body.appendChild(seccionNueva);
 };
 
+// Crear barra de búsqueda
+const buscadorWrapper = document.createElement("section");
+buscadorWrapper.classList.add("contenedor-canciones");
+
+const inputBusqueda = document.createElement("input");
+inputBusqueda.type = "text";
+inputBusqueda.placeholder = "Buscar canción, álbum o artista...";
+inputBusqueda.classList.add("buscador");
+
+buscadorWrapper.appendChild(inputBusqueda);
+document.body.insertBefore(buscadorWrapper, document.body.firstChild);
+
+const buscarCanciones = (query, canciones) => {
+  query = query.toLowerCase().trim();
+  if (!query) return canciones;
+
+  return canciones.filter(
+    (c) =>
+      (c.nombre && c.nombre.toLowerCase().includes(query)) ||
+      (c.album && c.album.toLowerCase().includes(query)) ||
+      (c.artista && c.artista.toLowerCase().includes(query))
+  );
+};
+
+const mostrarMensajeNoEncontrado = (query) => {
+  const existente = document.querySelector(".no-encontrado");
+  if (existente) existente.remove();
+
+  const mensaje = document.createElement("section");
+  mensaje.classList.add("no-encontrado");
+
+  const truncado =
+    query.length > 30 ? query.slice(0, 27).trim() + "..." : query;
+
+  mensaje.textContent = `No se encontró "${truncado}"`;
+  document.body.appendChild(mensaje);
+};
+inputBusqueda.addEventListener("input", () => {
+  const query = inputBusqueda.value.trim();
+
+  if (query.length === 0) {
+    const existente = document.querySelector(".no-encontrado");
+    if (existente) existente.remove();
+    renderizarCanciones(cancionesOriginales);
+    return;
+  }
+  const resultados = buscarCanciones(query, cancionesBlurryface);
+
+  const existente = document.querySelector(".no-encontrado");
+  if (existente) existente.remove();
+
+  if (resultados.length === 0) {
+    const seccionExistente = document.querySelector(".seccion");
+    if (seccionExistente) seccionExistente.remove();
+    mostrarMensajeNoEncontrado(query);
+  } else {
+    renderizarCanciones(resultados);
+  }
+});
+
 (async () => {
   const cancionesIniciales = (await obtenerCancionesDelServidor())?.length
     ? await obtenerCancionesDelServidor()
     : cancionesBlurryfaceEstatico;
 
+  cancionesOriginales = [...cancionesIniciales]; // 🔹 guardamos copia
   renderizarCanciones(cancionesIniciales);
 })();
