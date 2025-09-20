@@ -774,6 +774,6 @@ inputBusqueda.addEventListener("input", () => {
     ? await obtenerCancionesDelServidor()
     : cancionesBlurryfaceEstatico;
 
-  cancionesOriginales = [...cancionesIniciales]; // 🔹 guardamos copia
+  cancionesOriginales = [...cancionesIniciales];
   renderizarCanciones(cancionesIniciales);
 })();
