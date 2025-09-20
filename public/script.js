@@ -709,7 +709,6 @@ const renderizarCanciones = (canciones) => {
   document.body.appendChild(seccionNueva);
 };
 
-// Crear barra de búsqueda
 const buscadorWrapper = document.createElement("section");
 buscadorWrapper.classList.add("contenedor-canciones");
 
