@@ -176,6 +176,7 @@ async function enviarArchivos(archivos) {
   }
 
   const cancionesActualizadas = await obtenerCancionesDelServidor();
+  cancionesOriginales = [...cancionesActualizadas];
   renderizarCanciones(cancionesActualizadas);
   return cancionesActualizadas;
 }
