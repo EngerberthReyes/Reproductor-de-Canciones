@@ -354,7 +354,6 @@ h2,
 
 .contenedor-canciones,
 .no-encontrado {
-  padding: 1rem 0 0 0;
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -364,6 +363,23 @@ h2,
   overflow-y: visible;
   white-space: normal;
   word-break: break-word;
+  width: 100%;
+}
+
+.contenedor-canciones {
+  position: fixed;
+  width: 100%;
+  top: 1rem;
+  z-index: 200;
+}
+
+.no-encontrado {
+  position: relative;
+  height: 100%;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .overlay {
