@@ -28,6 +28,6 @@
     "music-metadata": "^11.9.0",
     "nodemon": "^3.1.10",
     "npm-check": "^6.0.1",
-    "npm-check-updates": "^18.3.0"
+    "npm-check-updates": "^19.0.0"
   }
 }
