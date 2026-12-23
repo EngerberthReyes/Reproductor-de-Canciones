@@ -5,7 +5,7 @@
   "main": "lectura.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "nodemon --exec node lectura.js"
+    "dev": "nodemon --exec node Lectura.mjs"
   },
   "repository": {
     "type": "git",
@@ -20,14 +20,14 @@
   },
   "homepage": "https://github.com/EngerberthReyes/Tarjetas-Estilo-Twitch-Con-El-Album-de-BlurryFace#readme",
   "dependencies": {
-    "@material/web": "^2.4.0",
-    "colorthief": "^2.6.0",
-    "cors": "^2.8.5",
-    "express": "^5.1.0",
-    "multer": "^2.0.2",
-    "music-metadata": "^11.9.0",
-    "nodemon": "^3.1.10",
+    "@material/web": "^2.5.0",
+    "colorthief": "^3.5.0",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
+    "music-metadata": "^13.6.4",
+    "nodemon": "^3.1.14",
     "npm-check": "^6.0.1",
-    "npm-check-updates": "^19.0.0"
+    "npm-check-updates": "^23.1.1"
   }
 }

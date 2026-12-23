@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reproductor de Música con ColorThief</title>
+    <link rel="stylesheet" href="Estilo_Reproductor_Basico.css" />
+    <link rel="icon" href="./Clancy.png" type="image/png" />
+  </head>
+  <body class="pagina fondo-patron">
+    <section class="reproductor">
+      <section class="fondo"></section>
+      <section class="fondo-siguiente"></section>
+      <section class="contenido">
+        <section class="informacion">
+          <section class="datos-cancion">
+            <h3 class="subtitulo-informacion">Álbum</h3>
+            <h1 class="titulo-cancion">Canción</h1>
+            <p class="artista">Artista</p>
+          </section>
+          <audio class="audio-player"></audio>
+          <section class="controles">
+            <button
+              type="button"
+              class="btn-control prev"
+              aria-label="Anterior"
+            >
+              ⏮
+            </button>
+            <button
+              type="button"
+              class="playpause"
+              aria-label="Reproducir o pausar"
+            >
+              <span class="button"></span>
+            </button>
+            <button
+              type="button"
+              class="btn-control next"
+              aria-label="Siguiente"
+            >
+              ⏭
+            </button>
+            <button
+              type="button"
+              class="btn-control btn-bucle"
+              aria-label="Bucle"
+              aria-pressed="false"
+            >
+              🔁
+            </button>
+          </section>
+          <section class="progreso">
+            <section class="barra-progreso">
+              <section class="progreso-actual"></section>
+              <span class="progreso-mover"></span>
+            </section>
+            <section class="tiempos">
+              <span class="tiempo-actual">00:00</span>
+              <span class="duracion">00:00</span>
+            </section>
+          </section>
+        </section>
+
+        <section class="portada">
+          <img
+            class="portada-imagen"
+            crossorigin="anonymous"
+            src=""
+            alt="Portada"
+          />
+        </section>
+      </section>
+    </section>
+    <script src="color-thief.global.mjs"></script>
+    <script type="module" src="Reproductor_Basico.mjs"></script>
+  </body>
+</html>

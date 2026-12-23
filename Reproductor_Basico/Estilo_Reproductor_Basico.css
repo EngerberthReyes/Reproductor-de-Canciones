@@ -1,0 +1,348 @@
+@font-face {
+  font-family: "Google Sans Code Medium";
+  src: url("/GoogleSansCode-Medium.ttf") format("truetype");
+}
+
+::selection {
+  background-color: #eeeeee;
+  color: #000000;
+}
+
+.fondo-patron {
+  --s: 100px;
+  --c1: #000000;
+  --c2: #230552;
+
+  --_g: var(--c1) 90deg, #0000 90.5deg;
+  background:
+    conic-gradient(from -45deg, var(--_g)),
+    conic-gradient(from 135deg, var(--_g)) calc(var(--s) / 2) 0,
+    var(--c2);
+  background-size: var(--s) var(--s);
+}
+
+.pagina {
+  color: #ffd700;
+  font-family: "Google Sans Code Medium", sans-serif;
+  margin: 0;
+  padding: 20px;
+  display: flex;
+  user-select: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+.reproductor {
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  min-height: 260px;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.7);
+  background: rgba(15, 15, 20, 0.85);
+}
+
+.fondo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  transition:
+    background 0.55s ease,
+    opacity 0.35s ease;
+}
+
+.contenido {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: space-between;
+  min-height: 260px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.informacion {
+  flex: 1;
+  min-width: 0;
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+
+.datos-cancion {
+  display: block;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+
+.datos-cancion.cambiando {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.titulo-cancion {
+  margin: 0.4rem 0 0 0;
+  font-size: 1.8em;
+  line-height: 1.2;
+  word-break: break-word;
+}
+
+.artista {
+  margin: 0.25rem 0 0 0;
+  font-size: 1.1em;
+}
+
+.subtitulo-informacion {
+  margin: 0;
+  font-size: 1em;
+  opacity: 0.8;
+}
+
+.controles {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 12px 0 6px 0;
+}
+
+.btn-control {
+  background: none;
+  border: none;
+  color: #ffd700;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px;
+  transition: transform 0.15s ease;
+}
+
+.btn-control:hover {
+  transform: scale(1.08);
+}
+
+.btn-bucle {
+  position: relative;
+  opacity: 0.55;
+  border-radius: 8px;
+  transition:
+    transform 0.15s ease,
+    opacity 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.btn-bucle.activo,
+.btn-bucle.active,
+.btn-bucle[aria-pressed="true"] {
+  opacity: 1;
+  color: #000000;
+  background-color: #ffd700;
+  box-shadow: 0 0 12px rgba(255, 215, 0, 0.65);
+}
+
+.progreso {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.barra-progreso {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    height 0.15s ease,
+    background-color 0.2s ease;
+}
+
+.barra-progreso:hover {
+  height: 8px;
+}
+
+.progreso-actual {
+  height: 100%;
+  width: 0%;
+  background: #ffd700;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.progreso-mover {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  transform: translate(-50%, -50%);
+  width: 12px;
+  height: 12px;
+  background-color: #ffffff;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.barra-progreso:hover .progreso-mover,
+.barra-progreso:active .progreso-mover {
+  opacity: 1;
+}
+
+.tiempos {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85em;
+  opacity: 0.9;
+}
+
+.portada {
+  flex: 0 0 260px;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.portada-imagen {
+  width: 100%;
+  height: 100%;
+  min-height: 260px;
+  object-fit: cover;
+  display: block;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0),
+    rgba(0, 0, 0, 1)
+  );
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-image: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 1));
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+
+.portada-imagen.cambiando {
+  opacity: 0;
+  transform: scale(0.97);
+}
+
+.playpause {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  padding: 4px;
+  transition: transform 0.2s ease-in-out;
+}
+
+.playpause:hover {
+  transform: scale(1.06);
+}
+
+.playpause .button {
+  display: block;
+  width: 2rem;
+  height: 2rem;
+  background: #f0f0f0;
+  transition: clip-path 0.25s ease-in-out;
+  clip-path: polygon(
+    0 0,
+    50% 25%,
+    50% 75%,
+    50% 75%,
+    50% 25%,
+    100% 50%,
+    100% 50%,
+    0 100%
+  );
+}
+
+.playpause.playing .button {
+  clip-path: polygon(
+    0 0,
+    40% 0,
+    40% 100%,
+    60% 100%,
+    60% 0,
+    100% 0,
+    100% 100%,
+    0 100%
+  );
+}
+
+@media (max-width: 680px) {
+  .contenido {
+    flex-direction: column-reverse;
+  }
+
+  .portada {
+    flex: none;
+    width: 100%;
+    height: 200px;
+  }
+
+  .portada-imagen {
+    min-height: 200px;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 1),
+      rgba(0, 0, 0, 0)
+    );
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1), rgba(0, 0, 0, 0));
+  }
+
+  .informacion {
+    padding: 20px;
+  }
+}
+
+.fondo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: #222;
+}
+
+.fondo-siguiente {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.55s ease;
+}
+
+.fondo-siguiente.activa {
+  opacity: 1;
+}
+
+.contenido {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: space-between;
+  min-height: 260px;
+  background: rgba(0, 0, 0, 0.35);
+}
