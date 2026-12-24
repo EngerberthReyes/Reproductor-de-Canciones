@@ -129,12 +129,12 @@ const guardarPortadaSiNoExiste = async (nombreAlbum, metadatos) => {
 
   try {
     await fsp.access(rutaImagen);
-    return `/imagenes/${encodeURIComponent(nombreImagen)}`;
+    return `/Imagenes/${encodeURIComponent(nombreImagen)}`;
   } catch {
     const portada = metadatos.common.picture?.[0];
     if (portada?.data) {
       await fsp.writeFile(rutaImagen, portada.data);
-      return `/imagenes/${encodeURIComponent(nombreImagen)}`;
+      return `/Imagenes/${encodeURIComponent(nombreImagen)}`;
     }
     return null;
   }
@@ -151,7 +151,7 @@ const obtenerImagenPorAlbum = async (nombreAlbum, rutaArchivo) => {
     console.error("Error al extraer imagen:", rutaArchivo, error.message);
   }
 
-  return "/imagenes/Blurryface.png";
+  return "/Imagenes/Blurryface.png";
 };
 
 aplicacion.post("/subirAudios", (req, res) => {
@@ -189,7 +189,7 @@ aplicacion.post("/subirAudios", (req, res) => {
   });
 });
 
-aplicacion.get("/colorImagen/imagenes/:nombreImagen", async (req, res) => {
+aplicacion.get("/colorImagen/Imagenes/:nombreImagen", async (req, res) => {
   const nombreImagen = path.basename(req.params.nombreImagen);
   const rutaImagen = path.resolve(carpetaImagenes, nombreImagen);
   const raizResuelta = path.resolve(carpetaImagenes);
@@ -215,7 +215,7 @@ aplicacion.get("/colorImagen/imagenes/:nombreImagen", async (req, res) => {
 aplicacion.get("/archivos", async (_req, res) => {
   try {
     const [archivosCanciones] = await Promise.all([
-      obtenerRutasAudioRecursivas(carpetaCanciones, "/canciones"),
+      obtenerRutasAudioRecursivas(carpetaCanciones, "/Canciones"),
       leerreproductorBasico(),
     ]);
 

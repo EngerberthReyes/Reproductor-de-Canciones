@@ -7,12 +7,13 @@ const seccionArchivo = document.createElement("section");
 seccionArchivo.classList.add("subirArchivo");
 
 const maxLength = 50;
-function truncarNombre(nombre) {
+
+const truncarNombre = (nombre) => {
   if (!nombre) return "—";
   return nombre.length > maxLength
     ? nombre.slice(0, maxLength - 3) + "..."
     : nombre;
-}
+};
 
 const zonaDroppeable = document.createElement("section");
 zonaDroppeable.classList.add("zonaDroppeable");
@@ -144,34 +145,38 @@ archivoInput.addEventListener("change", () => {
   procesarArchivosSeleccionados(archivoInput.files);
 });
 
-async function enviarArchivos(archivos) {
+const enviarArchivos = async (archivos) => {
   const formData = new FormData();
   archivos.forEach((file) => {
     formData.append("archivosAudio", file);
   });
 
   try {
-    const response = await fetch("http://localhost:5500/subirAudios", {
+    const response = await fetch("/subirAudios", {
       method: "POST",
       body: formData,
     });
 
-    if (!response.ok) throw new Error("Error al enviar archivos");
+    const textoRespuesta = await response.text();
 
-    const data = await response.text();
-    console.log("Respuesta del servidor:", data);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}: ${textoRespuesta}`);
+    }
+
+    console.log("Respuesta del servidor:", textoRespuesta);
+
+    const cancionesActualizadas = await obtenerCancionesDelServidor();
+    if (cancionesActualizadas.length > 0) {
+      cancionesOriginales = [...cancionesActualizadas];
+      renderizarCanciones(cancionesActualizadas);
+    }
+    return cancionesActualizadas;
   } catch (error) {
     console.error("Error:", error);
-    alert("Error al enviar archivos");
+    alert(`Error al enviar archivos: ${error.message}`);
+    return [];
   }
-
-  const cancionesActualizadas = await obtenerCancionesDelServidor();
-  if (cancionesActualizadas.length > 0) {
-    cancionesOriginales = [...cancionesActualizadas];
-    renderizarCanciones(cancionesActualizadas);
-  }
-  return cancionesActualizadas;
-}
+};
 
 const cancionesBlurryfaceEstatico = [
   {

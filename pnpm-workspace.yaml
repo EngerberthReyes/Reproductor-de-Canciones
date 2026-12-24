@@ -1,2 +1,4 @@
 allowBuilds:
   sharp: false
+minimumReleaseAgeExclude:
+  - music-metadata@13.6.5
