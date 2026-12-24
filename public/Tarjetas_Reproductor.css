@@ -395,6 +395,51 @@ h2,
   width: 100%;
 }
 
+.quitar-cancion {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  width: 1.65rem;
+  height: 1.65rem;
+  border: 2px solid #eeeeee;
+  border-radius: 0;
+  background-color: #000000b3;
+  color: #eeeeee;
+  font-family: "Google Sans Code Medium", sans-serif;
+  font-size: 1rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  z-index: 20;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform 100ms ease,
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.quitar-cancion:hover {
+  background-color: #eeeeee;
+  color: #000000;
+  border-color: #eeeeee;
+}
+
+.quitar-cancion:active {
+  transform: scale(0.92);
+}
+
+.tarjeta-envoltura:hover .quitar-cancion {
+  transform: translate3d(6px, -6px, 0px);
+}
+
+.tarjeta-envoltura:hover .quitar-cancion:active {
+  transform: translate3d(6px, -6px, 0px) scale(0.92);
+}
+
 .tarjeta-envoltura:hover .esquina-inferior,
 .tarjeta-envoltura:hover .lateral-derecho {
   transform: translateX(0.4rem) scale(1);

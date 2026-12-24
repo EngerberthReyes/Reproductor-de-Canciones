@@ -397,6 +397,47 @@ const aplicarColoresPortada = (imagen, tarjetaEnvoltura) => {
   }
 };
 
+const quitarCancion = (cancionAEliminar, audioEl) => {
+  if (audioEl) {
+    audioEl.pause();
+    audioEl.currentTime = 0;
+    if (audioEl._timeUpdateFunc) {
+      audioEl.removeEventListener("timeupdate", audioEl._timeUpdateFunc);
+      audioEl._timeUpdateFunc = null;
+    }
+  }
+
+  cancionesOriginales = cancionesOriginales.filter(
+    (c) =>
+      !(
+        c.ruta === cancionAEliminar.ruta &&
+        c.nombre === cancionAEliminar.nombre &&
+        c.album === cancionAEliminar.album
+      ),
+  );
+
+  if (
+    indiceActual !== null &&
+    cancionesBlurryface[indiceActual] === cancionAEliminar
+  ) {
+    indiceActual = null;
+  }
+
+  const query = inputBusqueda.value.trim();
+  if (query.length > 0) {
+    const resultados = buscarCanciones(query, cancionesOriginales);
+    if (resultados.length === 0) {
+      const seccionExistente = document.querySelector(".seccion");
+      if (seccionExistente) seccionExistente.remove();
+      mostrarMensajeNoEncontrado(query);
+    } else {
+      renderizarCanciones(resultados);
+    }
+  } else {
+    renderizarCanciones(cancionesOriginales);
+  }
+};
+
 const crearTarjeta = (cancion, indiceGlobal) => {
   const tarjetaEnvoltura = document.createElement("section");
   tarjetaEnvoltura.classList.add("tarjeta-envoltura");
@@ -465,6 +506,25 @@ const crearTarjeta = (cancion, indiceGlobal) => {
     boxSizing: "border-box",
   });
 
+  const botonQuitar = document.createElement("button");
+  botonQuitar.type = "button";
+  botonQuitar.classList.add("quitar-cancion");
+  botonQuitar.textContent = "×";
+  botonQuitar.title = "Quitar canción";
+
+  botonQuitar.addEventListener("mousedown", (e) => {
+    e.stopPropagation();
+  });
+
+  botonQuitar.addEventListener("touchstart", (e) => {
+    e.stopPropagation();
+  });
+
+  botonQuitar.addEventListener("click", (e) => {
+    e.stopPropagation();
+    quitarCancion(cancion, audio);
+  });
+
   const tiempo = Object.assign(document.createElement("span"), {
     className: "tiempo",
     textContent: `${String(cancion?.numero ?? "").padStart(2, "0")} / ${
@@ -487,7 +547,7 @@ const crearTarjeta = (cancion, indiceGlobal) => {
   const seccionTitulo = document.createElement("section");
   seccionTitulo.classList.add("seccionTitulo");
   seccionTitulo.appendChild(h1Overlay);
-  overlay.append(seccionTitulo, tiempo, duracion);
+  overlay.append(botonQuitar, seccionTitulo, tiempo, duracion);
 
   let arrastrando = false;
   let inicioArrastreX = 0;
